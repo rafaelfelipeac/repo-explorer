@@ -1,0 +1,48 @@
+# AI Agent Instructions
+
+## Project purpose
+
+This repository is a learning workspace for building Repo Explorer twice: natively on Android and natively on iOS. It helps an experienced Android engineer learn iOS through practical comparison. The repository is documentation-first and currently contains no application implementation.
+
+## Working principles
+
+- Treat `specs/` as the source of truth for shared product behavior.
+- Keep Android and iOS build systems, dependencies, persistence, tests, and architecture independent. Do not add shared runtime code or Kotlin Multiplatform.
+- Prefer idiomatic platform designs over mechanically identical abstractions.
+- Use lightweight presentation/domain/data boundaries, adding abstractions only when they improve clarity or testability.
+- Test meaningful behavior, state transitions, repository behavior, and failures. Do not rely on implementation-detail tests.
+- Keep documentation accurate when behavior, setup, or architectural decisions change. Record consequential decisions as ADRs.
+
+## Required rules
+
+1. **Do not automatically implement future iOS milestones.** The iOS implementation is intentionally educational. Implement only the milestone explicitly requested.
+2. **Android implementation may be AI-driven.** Codex may implement complete Android features when requested, provided architecture, tests, and functional requirements are respected.
+3. **Shared specifications are the source of truth.** Android and iOS must implement the same approved functional behavior.
+4. **Personal learning notes are not repository documentation.** Do not create or commit personal Obsidian notes, and do not access an external vault without explicit permission.
+5. **Keep the repository public-safe.** Never include employer references, internal code, proprietary documentation, private credentials, personal data, or confidential information.
+6. **Avoid overengineering.** Do not introduce complexity solely to demonstrate architectural concepts.
+7. **Explain important iOS decisions.** When implementing iOS milestones, explain relevant native concepts, lifecycle/ownership implications, and Android equivalents.
+8. **Keep documentation accurate.** Update repository documentation when implementation decisions change.
+
+## Platform expectations
+
+### Android
+
+Use Kotlin, Jetpack Compose, lightweight MVI/UDF, immutable UI state, Coroutines and StateFlow, Koin, Retrofit/OkHttp, Room, and Navigation Compose unless an approved ADR changes the direction. Keep business logic outside Composables and make dependencies replaceable in tests.
+
+### iOS
+
+Use Swift, SwiftUI, Observation, Swift Concurrency, URLSession/Codable, SwiftData, NavigationStack, and manual constructor injection unless an approved ADR changes the direction. Respect actor isolation, cancellation, ARC, and value semantics. Do not mirror Android abstractions when Apple-native patterns are clearer.
+
+## Documentation boundary
+
+Repository documentation serves users and contributors and must be professional, reproducible, and public-safe. Personal notes serve the learner, may contain study reflections, and remain outside this repository. Never copy either layer wholesale into the other.
+
+## Change checklist
+
+- Confirm the request authorizes the relevant platform milestone.
+- Review affected shared specifications and acceptance criteria.
+- Add or update tests in proportion to the behavioral risk.
+- Run the narrowest relevant validation, then the platform suite when available.
+- Update setup, architecture, CI, and ADR documentation as needed.
+- Verify no credentials, machine-local paths, or private material are included.

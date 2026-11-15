@@ -1,0 +1,36 @@
+# macOS and editors
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+local.properties
+*.jks
+*.keystore
+*.mobileprovision
+
+# Android / Gradle
+.gradle/
+**/build/
+captures/
+.kotlin/
+
+# Xcode / Swift
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xccheckout
+*.xcscmblueprint
+.build/
+.swiftpm/
+
+# Test and tooling output
+coverage/
+*.profraw
+*.profdata
+*.log

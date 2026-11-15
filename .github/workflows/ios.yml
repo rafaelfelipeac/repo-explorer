@@ -1,0 +1,20 @@
+name: "[Template] iOS CI"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  not-initialized:
+    name: iOS project preflight
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Explain bootstrap status
+        shell: bash
+        run: |
+          echo "iOS CI is a manual template because the Xcode project and shared scheme do not exist yet."
+          echo "Complete iOS Milestone 1, verify real build/test commands, then replace this job and enable path-filtered triggers."
+          exit 1
