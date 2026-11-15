@@ -40,6 +40,15 @@ jobs:
       - name: Build debug APK and run Android lint
         working-directory: android
         run: ./gradlew --console=plain :app:assembleDebug :app:lintDebug
+      - name: Make room for the emulator data partition
+        run: |
+          # The GitHub-hosted image ships several NDKs. This project has no native sources.
+          for version in 27.3.13750724 29.0.16248370; do
+            if [ -f "$ANDROID_HOME/ndk/$version/source.properties" ]; then
+              sdkmanager --uninstall "ndk;$version"
+            fi
+          done
+          df -h "$HOME"
       - name: Enable KVM for the emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -51,7 +60,6 @@ jobs:
           api-level: 34
           target: google_apis
           arch: x86_64
-          disk-size: 3072M
           emulator-boot-timeout: 240
           disable-animations: true
           script: cd android && ./gradlew --console=plain :app:connectedDebugAndroidTest
