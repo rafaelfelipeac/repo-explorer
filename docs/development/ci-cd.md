@@ -2,7 +2,7 @@
 
 ## Android
 
-`.github/workflows/android.yml` runs on Ubuntu 24.04 with JDK 17, Android SDK Platform 36, and Build-Tools 35.0.0. The Gradle setup action validates the Wrapper and caches build dependencies. The workflow builds the debug APK, runs Android lint, then runs the instrumented Compose launcher test on an API 34 x86_64 emulator. It retains available APK and reports for seven days.
+`.github/workflows/android.yml` runs on Ubuntu 24.04 with JDK 17. It configures Android SDK command-line tools, then installs Android SDK Platform 36 and Build-Tools 35.0.0. The Gradle setup action validates the Wrapper and caches build dependencies. The workflow builds the debug APK, runs Android lint, then runs the instrumented Compose launcher test on an API 34 x86_64 emulator. It retains available APK and reports for seven days.
 
 The workflow runs on pushes to `main` and pull requests that change `android/**`, `specs/**`, or the Android workflow. It also supports manual runs. The debug build uses Android's standard debug signing and requires no repository secrets.
 
