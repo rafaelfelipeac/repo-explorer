@@ -1,6 +1,6 @@
 # Repo Explorer for Android
 
-This directory contains the independent native Android project. The current build opens a Compose launcher with the app name and has an instrumented test for that screen.
+This directory contains the independent native Android project. The current build searches the first page of public GitHub repositories by keyword. It displays repository names, owners, descriptions, languages, and stars where available, with feedback for empty results, network and API errors, and rate limits.
 
 ## Planned stack
 

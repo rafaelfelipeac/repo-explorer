@@ -20,4 +20,4 @@ Begin with package boundaries inside a small app module. Add Gradle modules only
 
 Collect flows with lifecycle awareness, keep business logic out of Composables, make state externally immutable, model errors explicitly, test reducers/ViewModels/repositories with controlled fakes, and validate migrations when persistence changes.
 
-The initial project contains one `:app` module. See the [setup guide](../development/android-setup.md) for the minimum SDK and pinned tooling. The first feature will establish the presentation, domain, and data package boundaries.
+The project contains one `:app` module. Search implements these boundaries in the `presentation.search`, `domain`, and `data` packages. `RepoExplorerApplication` wires them through Koin. The search ViewModel cancels the previous request on new submission and checks cancellation before publishing results. The GitHub repository maps transport and server errors into domain failures. The [setup guide](../development/android-setup.md) lists the minimum SDK and pinned tooling.

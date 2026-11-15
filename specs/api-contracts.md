@@ -6,10 +6,10 @@
 - Initial endpoint: `GET /search/repositories`
 - Authentication: none in the initial version
 - Media type: `Accept: application/vnd.github+json`
-- API version header: `X-GitHub-Api-Version` value to be pinned when networking is implemented
-- User agent: each application must send a stable, public-safe identifier if required by GitHub
+- API version header: `X-GitHub-Api-Version: 2026-03-10`
+- User agent: a stable app identifier, currently `RepoExplorer-Android` on Android
 
-Implementation must verify these details against current official GitHub documentation before coding.
+References: [Repository search](https://docs.github.com/en/rest/search/search#search-repositories), [API versioning](https://docs.github.com/en/rest/about-the-rest-api/api-versions), and [Rate limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api).
 
 ## Search request
 
@@ -18,7 +18,7 @@ Implementation must verify these details against current official GitHub documen
 | `q` | yes | Encoded keyword plus optional `language:<language>` qualifier |
 | `sort` | no | `stars` or `updated`; omit for best match |
 | `order` | no | `desc` for supported explicit sorts |
-| `per_page` | no | Fixed client page size, initially proposed as 30 |
+| `per_page` | no | Fixed client page size of 30 |
 | `page` | no | One-based page index |
 
 Do not concatenate untrusted text into a raw URL. Use the platform's URL/query construction APIs.
@@ -42,6 +42,8 @@ The top-level response fields used are `total_count`, `incomplete_results`, and 
 
 Unknown fields must be ignored. Missing or invalid required fields produce a decoding/data error rather than invented values. Nullable optional fields must be supported.
 
+The first Android increment requests page one and decodes the response envelope and the fields shown on search cards. Details-only fields will be mapped when the details feature uses them. An incomplete result is labeled even when it has no items.
+
 ## HTTP and transport behavior
 
 - `200`: decode the search response.
@@ -51,7 +53,7 @@ Unknown fields must be ignored. Missing or invalid required fields produce a dec
 - Connectivity and timeout failures retain distinct categories.
 - Cancellation is not presented as a user-facing failure.
 
-Read rate-limit metadata such as `X-RateLimit-Remaining` and `X-RateLimit-Reset` when present. Do not hard-code a limit because GitHub policies can change. Avoid automatic aggressive retry; respect server signals and use bounded retry only where explicitly designed.
+GitHub currently documents a separate limit of 10 unauthenticated search requests per minute. The client respects `Retry-After` and, when `X-RateLimit-Remaining` is zero, `X-RateLimit-Reset`. If GitHub signals a rate limit without a usable reset time, Android waits at least one minute before sending another search. Limits may change, so the app does not use a fixed request quota.
 
 ## Pagination constraints
 

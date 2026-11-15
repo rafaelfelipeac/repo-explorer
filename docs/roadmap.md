@@ -41,7 +41,7 @@ Validate cross-platform acceptance criteria, compare architectures without forci
 - iOS deployment target and Xcode/Swift versions.
 - iOS project identifier and signing/team configuration.
 - Exact Android module boundaries and iOS target/package boundaries after project creation.
-- Repository search page size and favorite refresh policy.
+- Favorite refresh policy.
 - Accessibility and localization scope beyond the initial English baseline.
 - Static analysis/formatting tools and version-pinning strategy.
 - iOS CI runner, simulator device/OS, and artifact retention. Required-check policy for both platforms.

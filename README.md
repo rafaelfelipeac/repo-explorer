@@ -4,13 +4,13 @@ Mobile Engineering Lab is a learning-focused monorepo containing two independent
 
 The project is designed for an experienced Android engineer learning practical iOS development. Android serves as the functional reference; iOS is built incrementally to explore Swift, SwiftUI, Swift Concurrency, and Apple-platform conventions. Shared behavior is defined in [`specs/`](specs/), but no runtime code or build system is shared.
 
-> Project status: the Android launcher and CI are in place. Search and other product features are planned. The iOS project has yet to be initialized.
+> Project status: Android can search the first page of public GitHub repositories. Details, favorites, pagination, and search controls are planned. The iOS project has yet to be initialized.
 
 ## Repository map
 
 | Path | Purpose |
 | --- | --- |
-| `android/` | Kotlin and Jetpack Compose project, launcher smoke test, and platform notes |
+| `android/` | Kotlin and Jetpack Compose app, JVM and instrumented tests, and platform notes |
 | `ios/` | Future Swift/SwiftUI application and platform notes |
 | `specs/` | Shared product behavior, API expectations, and acceptance criteria |
 | `docs/architecture/` | Platform-specific architectural direction |
@@ -35,7 +35,7 @@ The phased plan is in the [project roadmap](docs/roadmap.md). AI contributors mu
 
 ## Getting started
 
-Build and run the Android launcher using the Android setup guide. The iOS setup guide tracks requirements for the future Xcode project.
+Build and run the Android app using the Android setup guide. The iOS setup guide tracks requirements for the future Xcode project.
 
 - [Android setup](docs/development/android-setup.md)
 - [iOS setup](docs/development/ios-setup.md)

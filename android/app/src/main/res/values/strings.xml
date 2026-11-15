@@ -1,4 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Repo Explorer</string>
+    <string name="search_query_label">Repository keyword</string>
+    <string name="search_submit">Search</string>
+    <string name="search_query_required">Enter a search term.</string>
+    <string name="search_idle">Search public repositories on GitHub.</string>
+    <string name="search_loading">Searching for “%1$s”…</string>
+    <string name="search_results">Results for “%1$s”</string>
+    <string name="search_partial_results">GitHub returned partial results.</string>
+    <string name="search_empty">No repositories found for “%1$s”.</string>
+    <string name="search_partial_empty">GitHub returned an incomplete search for “%1$s”. Try searching again.</string>
+    <string name="search_result_owner">Owner: %1$s</string>
+    <string name="search_result_language">Language: %1$s</string>
+    <string name="search_result_stars">Stars: %1$,d</string>
+    <string name="search_retry">Retry</string>
+    <string name="search_error_title">Couldn’t search for “%1$s”</string>
+    <string name="search_error_connection">Couldn’t connect to GitHub. Check your network connection and retry.</string>
+    <string name="search_error_timeout">The request timed out. Try again.</string>
+    <string name="search_error_response">GitHub returned a response the app couldn’t read. Try again.</string>
+    <string name="search_error_unexpected">The search couldn’t be completed. Try again.</string>
+    <string name="search_error_query">GitHub rejected the query. Edit the search term and try again.</string>
+    <string name="search_error_server">GitHub is temporarily unavailable. Try again.</string>
+    <string name="search_error_api">GitHub didn’t accept the request.</string>
+    <string name="search_error_rate_limit">GitHub’s search limit was reached. Wait at least a minute before searching again.</string>
+    <string name="search_error_rate_limit_until">GitHub’s search limit was reached. Try again after %1$s.</string>
 </resources>
