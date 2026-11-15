@@ -2,7 +2,7 @@
 
 ## Project purpose
 
-This repository is a learning workspace for building Repo Explorer twice: natively on Android and natively on iOS. It helps an experienced Android engineer learn iOS through practical comparison. The repository is documentation-first and currently contains no application implementation.
+This repository is a learning workspace for building Repo Explorer twice: natively on Android and natively on iOS. It helps an experienced Android engineer learn iOS through practical comparison.
 
 ## Working principles
 

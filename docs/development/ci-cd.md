@@ -1,24 +1,15 @@
-# CI/CD Status and Activation Plan
+# CI/CD
 
-Two independent workflow templates exist:
+## Android
 
-- `.github/workflows/android.yml`
-- `.github/workflows/ios.yml`
+`.github/workflows/android.yml` runs on Ubuntu 24.04 with JDK 17, Android SDK Platform 36, and Build-Tools 35.0.0. The Gradle setup action validates the Wrapper and caches build dependencies. The workflow builds the debug APK, runs Android lint, then runs the instrumented Compose launcher test on an API 34 x86_64 emulator. It retains available APK and reports for seven days.
 
-They are intentionally limited to manual `workflow_dispatch` triggers while native projects do not exist. Each performs an honest preflight and fails with an explanation; neither claims to build or test absent code. No secrets or signing credentials are required.
+The workflow runs on pushes to `main` and pull requests that change `android/**`, `specs/**`, or the Android workflow. It also supports manual runs. The debug build uses Android's standard debug signing and requires no repository secrets.
 
-## Activation checklist
+## iOS
 
-When a native project is initialized:
+`.github/workflows/ios.yml` is a manual template until the native project exists. It exits with an explanation and provides no build or test result. At iOS Milestone 1, pin Xcode and a simulator destination, verify build and test commands from a clean checkout, then add platform and shared-specification path filters. Use simulator builds without signing credentials.
 
-1. Pin runner and toolchain versions intentionally.
-2. Replace preflight-only steps with verified local build, test, lint, and formatting commands.
-3. Add least-privilege `contents: read` permissions and dependency caching with lockfile/wrapper-based keys.
-4. Upload useful build/test artifacts with bounded retention where practical.
-5. Add `push` and `pull_request` path filters.
+## Required checks
 
-Android filters should include `android/**`, its workflow, and relevant shared paths such as `specs/**`. iOS should mirror that for `ios/**`. Changes to shared specifications may trigger both. Documentation-only changes should trigger a platform only when they can affect its validation.
-
-Path-filtered required checks can remain pending when a workflow is skipped. Before making checks required, choose either always-triggered workflows with conditional jobs, GitHub rulesets that tolerate skipped workflows, or small required gate workflows. Document the chosen repository policy.
-
-Suggested eventual validation order is compile/build, unit tests, static analysis, formatting, then artifact upload. Never add placeholder commands that always succeed.
+GitHub can leave a required check pending when path filters skip its workflow. If branch protection later requires Android CI on every pull request, change the trigger or use an always-running gate before making the check required.

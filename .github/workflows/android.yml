@@ -1,20 +1,62 @@
-name: "[Template] Android CI"
+name: Android CI
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'specs/**'
+      - '.github/workflows/android.yml'
+  pull_request:
+    paths:
+      - 'android/**'
+      - 'specs/**'
+      - '.github/workflows/android.yml'
 
 permissions:
   contents: read
 
 jobs:
-  not-initialized:
-    name: Android project preflight
+  validate:
+    name: Build, lint, and test
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Explain bootstrap status
-        shell: bash
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install Android SDK packages
+        run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+      - name: Build debug APK and run Android lint
+        working-directory: android
+        run: ./gradlew --console=plain :app:assembleDebug :app:lintDebug
+      - name: Enable KVM for the emulator
         run: |
-          echo "Android CI is a manual template because the Gradle project does not exist yet."
-          echo "Initialize android/, verify real build/test/lint tasks, then replace this job and enable path-filtered triggers."
-          exit 1
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run the launcher smoke test
+        uses: reactivecircus/android-emulator-runner@b530d96654c385303d652368551fb075bc2f0b6b # v2.35.0
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: cd android && ./gradlew --console=plain :app:connectedDebugAndroidTest
+      - name: Upload debug APK and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-debug
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/reports/lint-results-debug.html
+            android/app/build/reports/androidTests/connected/debug/
+            android/app/build/outputs/androidTest-results/connected/debug/
+          retention-days: 7

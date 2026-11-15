@@ -1,6 +1,6 @@
 # Repo Explorer for Android
 
-This directory will contain the independent native Android reference implementation. No Android project or feature code exists yet.
+This directory contains the independent native Android project. The current build opens a Compose launcher with the app name and has an instrumented test for that screen.
 
 ## Planned stack
 
@@ -8,4 +8,4 @@ Kotlin, Jetpack Compose, lightweight MVI/UDF, Coroutines and StateFlow, Koin, Re
 
 The initial module structure should remain small. Start with an application module and organize presentation, domain, and data boundaries in packages; split Gradle modules only when a demonstrated build, ownership, or dependency boundary justifies it.
 
-Before implementation, read the shared specifications and [Android architecture direction](../docs/architecture/android.md). Setup instructions will be finalized when the project is initialized.
+Use the [Android setup guide](../docs/development/android-setup.md) for local commands. Read the shared specifications and [Android architecture direction](../docs/architecture/android.md) before implementing product behavior.

@@ -20,4 +20,4 @@ Begin with package boundaries inside a small app module. Add Gradle modules only
 
 Collect flows with lifecycle awareness, keep business logic out of Composables, make state externally immutable, model errors explicitly, test reducers/ViewModels/repositories with controlled fakes, and validate migrations when persistence changes.
 
-Details such as minimum SDK, module graph, and tool versions remain open until project initialization.
+The initial project contains one `:app` module. See the [setup guide](../development/android-setup.md) for the minimum SDK and pinned tooling. The first feature will establish the presentation, domain, and data package boundaries.

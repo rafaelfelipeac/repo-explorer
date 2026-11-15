@@ -12,6 +12,8 @@ Cover Swift syntax and semantics, structs/classes, optionals, protocols, extensi
 
 Initialize the native Android project, approve architecture details, and implement Repo Explorer against the shared specifications. Codex may drive implementation. Validate builds, tests, core flows, architecture, and documentation before declaring the behavior baseline stable.
 
+The foundation is a buildable Compose launcher with lint and an emulator smoke test. The first product increment is keyword search with loading, results, empty, and error states, followed by details, favorites, pagination, sorting, and language filtering.
+
 ## Phase 3 — Guided iOS application
 
 Proceed only by explicit milestone request:
@@ -36,13 +38,13 @@ Validate cross-platform acceptance criteria, compare architectures without forci
 
 ## Open decisions
 
-- Minimum Android SDK, iOS deployment target, pinned JDK/Kotlin/Gradle/Xcode/Swift versions.
-- Native project identifiers and signing/team configuration.
+- iOS deployment target and Xcode/Swift versions.
+- iOS project identifier and signing/team configuration.
 - Exact Android module boundaries and iOS target/package boundaries after project creation.
 - Repository search page size and favorite refresh policy.
 - Accessibility and localization scope beyond the initial English baseline.
 - Static analysis/formatting tools and version-pinning strategy.
-- CI runner versions, simulator device/OS, artifact retention, and required-check policy.
+- iOS CI runner, simulator device/OS, and artifact retention. Required-check policy for both platforms.
 - Open-source license.
 
 Resolve decisions at the latest responsible moment and record consequential choices as ADRs.
