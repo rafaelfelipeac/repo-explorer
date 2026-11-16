@@ -10,6 +10,7 @@ import java.time.Clock
 import java.time.Instant
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -42,7 +43,7 @@ internal class GitHubSearchRepository(
     }
 
     private fun SearchResponseDto.toOutcome(): SearchOutcome {
-        if (totalCount < 0 || items.any { it.id <= 0 || it.name.isBlank() || it.owner.login.isBlank() || it.stars < 0 }) {
+        if (totalCount < 0 || items.any { !it.hasValidMetadata() }) {
             return SearchOutcome.Failed(SearchFailure.InvalidResponse)
         }
 
@@ -54,9 +55,22 @@ internal class GitHubSearchRepository(
                 description = item.description?.takeIf(String::isNotBlank),
                 language = item.language?.takeIf(String::isNotBlank),
                 stars = item.stars,
+                forks = item.forks,
+                gitHubUrl = validatedRepositoryUrl(item.htmlUrl, item.owner.login, item.name),
+                updatedAt = item.updatedAt?.toInstantOrNull(),
             )
         }
         return SearchOutcome.Found(repositories, incomplete)
+    }
+
+    private fun RepositoryDto.hasValidMetadata(): Boolean =
+        id > 0 && name.isNotBlank() && owner.login.isNotBlank() && stars >= 0 && forks >= 0 &&
+            fullName.equals("${owner.login}/$name", ignoreCase = true)
+
+    private fun String.toInstantOrNull(): Instant? = try {
+        Instant.parse(this)
+    } catch (_: DateTimeParseException) {
+        null
     }
 
     private fun Response<SearchResponseDto>.toFailure(): SearchFailure {

@@ -62,7 +62,7 @@ class SearchViewModelTest {
         runCurrent()
         assertEquals(listOf("kotlin"), repository.requests.map { it.query })
 
-        val results = listOf(RepositorySummary(42, "sample", "owner", null, "Kotlin", 1))
+        val results = listOf(RepositorySummary(42, "sample", "owner", null, "Kotlin", 1, 0, null, null))
         repository.complete(0, SearchOutcome.Found(results, incomplete = false))
         runCurrent()
 
@@ -112,7 +112,7 @@ class SearchViewModelTest {
         model.submit("kotlin")
         runCurrent()
 
-        val latest = listOf(RepositorySummary(2, "latest", "owner", null, "Kotlin", 10))
+        val latest = listOf(RepositorySummary(2, "latest", "owner", null, "Kotlin", 10, 0, null, null))
         repository.complete(2, SearchOutcome.Found(latest, incomplete = false))
         repository.complete(0, SearchOutcome.Found(emptyList(), incomplete = false))
         repository.complete(1, SearchOutcome.Failed(SearchFailure.Connectivity))

@@ -5,8 +5,12 @@ android-min-sdk = "26"
 android-sdk = "36"
 android-build-tools = "35.0.0"
 activity-compose = "1.12.2"
+core-ktx = "1.16.0"
 compose-bom = "2026.01.01"
 lifecycle = "2.10.0"
+navigation = "2.9.8"
+room = "2.8.5"
+ksp = "2.3.6"
 koin = "4.1.1"
 coroutines = "1.10.2"
 serialization = "1.10.0"
@@ -23,8 +27,13 @@ androidx-compose-foundation = { module = "androidx.compose.foundation:foundation
 androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
 androidx-compose-ui = { module = "androidx.compose.ui:ui" }
 androidx-compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
+androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
+androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "core-ktx" }
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 androidx-lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel", version.ref = "lifecycle" }
+androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigation" }
+androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
+androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "test-runner" }
 androidx-test-junit = { module = "androidx.test.ext:junit", version.ref = "test-junit" }
 koin-android = { module = "io.insert-koin:koin-android", version.ref = "koin" }
@@ -42,3 +51,5 @@ android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+androidx-room = { id = "androidx.room", version.ref = "room" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }

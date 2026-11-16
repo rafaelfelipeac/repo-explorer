@@ -35,11 +35,13 @@ class GitHubSearchRepositoryTest {
                 {
                   "total_count": 2, "incomplete_results": true,
                   "items": [
-                    {"id": 1, "name": "toolkit", "owner": {"login": "sample"},
+                    {"id": 1, "name": "toolkit", "full_name": "sample/toolkit", "owner": {"login": "sample"},
                      "description": "A toolkit", "language": "Kotlin", "stargazers_count": 1234,
-                     "ignored": true},
-                    {"id": 2, "name": "library", "owner": {"login": "sample"},
-                     "description": null, "stargazers_count": 0}
+                     "forks_count": 34, "html_url": "https://github.com/sample/toolkit",
+                     "updated_at": "2026-11-14T18:00:00Z", "ignored": true},
+                    {"id": 2, "name": "library", "full_name": "sample/library", "owner": {"login": "sample"},
+                     "description": null, "stargazers_count": 0, "forks_count": 0,
+                     "html_url": "https://example.com/sample/library", "updated_at": "not a date"}
                   ]
                 }
                 """.trimIndent(),
@@ -64,8 +66,18 @@ class GitHubSearchRepositoryTest {
         assertEquals(
             SearchOutcome.Found(
                 listOf(
-                    RepositorySummary(1, "toolkit", "sample", "A toolkit", "Kotlin", 1234),
-                    RepositorySummary(2, "library", "sample", null, null, 0),
+                    RepositorySummary(
+                        id = 1,
+                        name = "toolkit",
+                        owner = "sample",
+                        description = "A toolkit",
+                        language = "Kotlin",
+                        stars = 1234,
+                        forks = 34,
+                        gitHubUrl = "https://github.com/sample/toolkit",
+                        updatedAt = Instant.parse("2026-11-14T18:00:00Z"),
+                    ),
+                    RepositorySummary(2, "library", "sample", null, null, 0, 0, null, null),
                 ),
                 incomplete = true,
             ),
@@ -89,21 +101,36 @@ class GitHubSearchRepositoryTest {
 
     @Test
     fun rejectsInvalidRepositoryFieldsAndDeduplicatesValidIds() = runBlocking {
-        val item = """{"id":1,"name":"toolkit","owner":{"login":"sample"},"stargazers_count":2}"""
+        val item = """
+            {"id":1,"name":"toolkit","full_name":"sample/toolkit","owner":{"login":"sample"},
+             "stargazers_count":2,"forks_count":5,"html_url":"https://github.com/sample/toolkit"}
+        """.trimIndent()
         server.enqueue(
             MockResponse().setBody("""{"total_count":2,"incomplete_results":false,"items":[$item,$item]}"""),
         )
-        val invalidItem = item.replace("\"stargazers_count\":2", "\"stargazers_count\":-2")
-        server.enqueue(
-            MockResponse().setBody("""{"total_count":1,"incomplete_results":false,"items":[$invalidItem]}"""),
+        val invalidItems = listOf(
+            item.replace("\"stargazers_count\":2", "\"stargazers_count\":-2"),
+            item.replace("\"forks_count\":5", "\"forks_count\":-1"),
+            item.replace("\"full_name\":\"sample/toolkit\"", "\"full_name\":\"other/toolkit\""),
+            item.replace(",\"html_url\":\"https://github.com/sample/toolkit\"", ""),
         )
+        invalidItems.forEach { invalidItem ->
+            server.enqueue(
+                MockResponse().setBody("""{"total_count":1,"incomplete_results":false,"items":[$invalidItem]}"""),
+            )
+        }
         val repository = repository()
 
         assertEquals(
-            SearchOutcome.Found(listOf(RepositorySummary(1, "toolkit", "sample", null, null, 2)), false),
+            SearchOutcome.Found(
+                listOf(RepositorySummary(1, "toolkit", "sample", null, null, 2, 5, "https://github.com/sample/toolkit", null)),
+                incomplete = false,
+            ),
             repository.search("query"),
         )
-        assertEquals(SearchOutcome.Failed(SearchFailure.InvalidResponse), repository.search("query"))
+        repeat(invalidItems.size) {
+            assertEquals(SearchOutcome.Failed(SearchFailure.InvalidResponse), repository.search("query"))
+        }
     }
 
     @Test

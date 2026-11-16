@@ -13,6 +13,9 @@ internal data class RepositorySummary(
     val description: String?,
     val language: String?,
     val stars: Long,
+    val forks: Long,
+    val gitHubUrl: String?,
+    val updatedAt: Instant?,
 )
 
 internal sealed interface SearchOutcome {

@@ -37,12 +37,12 @@ The top-level response fields used are `total_count`, `incomplete_results`, and 
 | `language` | primary language | nullable |
 | `stargazers_count` | star count | non-negative integer |
 | `forks_count` | fork count | non-negative integer |
-| `html_url` | canonical web URL | validate before opening |
-| `updated_at` | last update time | ISO-8601 timestamp |
+| `html_url` | canonical web URL | required field, validate before offering the link |
+| `updated_at` | last update time | optional ISO-8601 timestamp |
 
 Unknown fields must be ignored. Missing or invalid required fields produce a decoding/data error rather than invented values. Nullable optional fields must be supported.
 
-The first Android increment requests page one and decodes the response envelope and the fields shown on search cards. Details-only fields will be mapped when the details feature uses them. An incomplete result is labeled even when it has no items.
+Android requests page one and decodes metadata for both the cards and the Details screen from the same response. An unusable URL suppresses the external link while leaving the repository metadata available. An incomplete result is labeled even when it has no items.
 
 ## HTTP and transport behavior
 
@@ -61,7 +61,7 @@ GitHub repository search may cap accessible results and can report incomplete re
 
 ## Persistence contract
 
-Favorites store a domain snapshot keyed by repository ID: name, owner, description, language, stars, forks, canonical URL, last-known update time, and local saved time. Schema evolution and refresh policy require an ADR when persistence is implemented.
+Favorites store a domain snapshot keyed by repository ID: name, owner, description, language, stars, forks, canonical URL, last-known update time, and local saved time. Repeated saves keep the existing snapshot. See [ADR 0002](../docs/decisions/0002-android-offline-favorites.md) for Android's schema and refresh policy.
 
 ## Security and privacy
 

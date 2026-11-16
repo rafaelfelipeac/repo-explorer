@@ -5,14 +5,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -20,7 +19,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -30,9 +28,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.rafaelfelipeac.repoexplorer.R
-import com.rafaelfelipeac.repoexplorer.domain.RepositorySummary
 import com.rafaelfelipeac.repoexplorer.domain.SearchFailure
-import java.time.ZoneId
+import com.rafaelfelipeac.repoexplorer.presentation.RepositoryCard
+import com.rafaelfelipeac.repoexplorer.presentation.formatLocalOrNull
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
@@ -40,6 +38,8 @@ import java.time.format.FormatStyle
 internal fun SearchScreen(
     state: SearchUiState,
     onAction: (SearchAction) -> Unit,
+    onRepositorySelected: (Long) -> Unit,
+    listState: LazyListState,
     modifier: Modifier = Modifier,
 ) {
     val focusManager = LocalFocusManager.current
@@ -51,6 +51,7 @@ internal fun SearchScreen(
 
     LazyColumn(
         modifier = modifier,
+        state = listState,
         contentPadding = PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -112,7 +113,7 @@ internal fun SearchScreen(
                     Text(failureMessage(status.failure), style = MaterialTheme.typography.bodyMedium)
                     if (status.failure.canRetry()) {
                         Button(onClick = { onAction(SearchAction.Retry) }) {
-                            Text(stringResource(R.string.search_retry))
+                            Text(stringResource(R.string.action_retry))
                         }
                     }
                 }
@@ -127,7 +128,7 @@ internal fun SearchScreen(
                     }
                 }
                 items(status.repositories, key = { it.id }) { repository ->
-                    RepositoryCard(repository)
+                    RepositoryCard(repository, onClick = { onRepositorySelected(repository.id) })
                 }
             }
         }
@@ -141,25 +142,6 @@ private fun SearchMessage(text: String) {
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         style = MaterialTheme.typography.titleMedium,
     )
-}
-
-@Composable
-private fun RepositoryCard(repository: RepositorySummary) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Text(repository.name, style = MaterialTheme.typography.titleLarge)
-            Text(
-                stringResource(R.string.search_result_owner, repository.owner),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            repository.description?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-            repository.language?.let { Text(stringResource(R.string.search_result_language, it)) }
-            Text(stringResource(R.string.search_result_stars, repository.stars))
-        }
-    }
 }
 
 @Composable
@@ -177,15 +159,7 @@ private fun failureMessage(failure: SearchFailure): String = when (failure) {
         },
     )
     is SearchFailure.RateLimited -> {
-        val locale = LocalConfiguration.current.locales[0]
-        val retryAt = failure.retryAt?.let {
-            runCatching {
-                DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
-                    .withLocale(locale)
-                    .withZone(ZoneId.systemDefault())
-                    .format(it)
-            }.getOrNull()
-        }
+        val retryAt = failure.retryAt?.formatLocalOrNull(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT))
         if (retryAt == null) {
             stringResource(R.string.search_error_rate_limit)
         } else {

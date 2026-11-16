@@ -2,4 +2,7 @@
 
 Use ADRs for decisions that materially affect architecture, dependencies, data compatibility, security, CI, or cross-platform behavior.
 
-Create `NNNN-short-title.md` with: status, context, decision, consequences, and alternatives considered. Do not use ADRs for routine implementation details. The first accepted decision is [ADR 0001](0001-independent-native-applications.md).
+Create `NNNN-short-title.md` with status, context, decision, consequences, and alternatives considered. Do not use ADRs for routine implementation details.
+
+- [ADR 0001 — Independent Native Applications](0001-independent-native-applications.md)
+- [ADR 0002 — Android Offline Favorites](0002-android-offline-favorites.md)

@@ -23,7 +23,7 @@ These criteria apply independently to Android and iOS unless marked as a reposit
 - Selecting a result or favorite opens details for that repository.
 - Details display all required metadata and tolerate absent optional values.
 - Opening GitHub uses a validated canonical URL and the native external URL flow.
-- Native back navigation returns to the prior destination without corrupting its state.
+- Native back navigation returns to the prior destination and preserves its results and scroll position.
 
 ## Favorites and offline behavior
 
