@@ -30,6 +30,8 @@ This repository is a learning workspace for building Repo Explorer twice: native
 
 Use Kotlin, Jetpack Compose, lightweight MVI/UDF, immutable UI state, Coroutines and StateFlow, Koin, Retrofit/OkHttp, Room, and Navigation Compose unless an approved ADR changes the direction. Keep business logic outside Composables and make dependencies replaceable in tests.
 
+Inside `:app`, group Android code and tests by feature, keep UI state and actions beside the ViewModel in dedicated files, and use the shared theme and named dimensions. Follow the [Android architecture guide](docs/architecture/android.md#package-boundaries) for package and Compose conventions.
+
 ### iOS
 
 Use Swift, SwiftUI, Observation, Swift Concurrency, URLSession/Codable, SwiftData, NavigationStack, and manual constructor injection unless an approved ADR changes the direction. Respect actor isolation, cancellation, ARC, and value semantics. Do not mirror Android abstractions when Apple-native patterns are clearer.

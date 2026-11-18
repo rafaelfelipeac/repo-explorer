@@ -6,18 +6,15 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.Modifier
 import androidx.core.net.toUri
-import com.rafaelfelipeac.repoexplorer.presentation.RepoExplorerNavigation
-import com.rafaelfelipeac.repoexplorer.presentation.favorites.FavoritesViewModel
-import com.rafaelfelipeac.repoexplorer.presentation.search.SearchViewModel
+import com.rafaelfelipeac.repoexplorer.app.navigation.RepoExplorerNavigation
+import com.rafaelfelipeac.repoexplorer.core.ui.theme.RepoExplorerTheme
+import com.rafaelfelipeac.repoexplorer.features.favorites.presentation.FavoritesViewModel
+import com.rafaelfelipeac.repoexplorer.features.search.presentation.SearchViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class MainActivity : ComponentActivity() {
@@ -28,8 +25,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            val colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
-            MaterialTheme(colorScheme = colorScheme) {
+            RepoExplorerTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     RepoExplorerNavigation(
                         searchState = searchViewModel.state,
