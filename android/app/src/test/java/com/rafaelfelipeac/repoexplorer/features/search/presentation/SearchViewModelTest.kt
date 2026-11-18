@@ -1,8 +1,8 @@
 package com.rafaelfelipeac.repoexplorer.features.search.presentation
 
+import com.rafaelfelipeac.repoexplorer.core.model.RepositoryFailure
 import com.rafaelfelipeac.repoexplorer.core.model.RepositorySummary
 import com.rafaelfelipeac.repoexplorer.features.search.domain.RepositorySearch
-import com.rafaelfelipeac.repoexplorer.features.search.domain.SearchFailure
 import com.rafaelfelipeac.repoexplorer.features.search.domain.SearchLanguage
 import com.rafaelfelipeac.repoexplorer.features.search.domain.SearchOptions
 import com.rafaelfelipeac.repoexplorer.features.search.domain.SearchOutcome
@@ -92,9 +92,9 @@ class SearchViewModelTest {
     fun retryRepeatsTheFailedQueryEvenIfTheDraftHasChanged() = runTest {
         model.submit("original")
         runCurrent()
-        repository.complete(0, SearchOutcome.Failed(SearchFailure.Timeout))
+        repository.complete(0, SearchOutcome.Failed(RepositoryFailure.Timeout))
         runCurrent()
-        assertEquals(SearchStatus.Error(SearchRequest("original"), SearchFailure.Timeout), model.state.value.status)
+        assertEquals(SearchStatus.Error(SearchRequest("original"), RepositoryFailure.Timeout), model.state.value.status)
 
         model.onAction(SearchAction.EditQuery("different draft"))
         model.onAction(SearchAction.Retry)
@@ -119,7 +119,7 @@ class SearchViewModelTest {
         val latest = listOf(RepositorySummary(2, "latest", "owner", null, "Kotlin", 10, 0, null, null))
         repository.complete(2, SearchOutcome.Found(latest, incomplete = false))
         repository.complete(0, SearchOutcome.Found(emptyList(), incomplete = false))
-        repository.complete(1, SearchOutcome.Failed(SearchFailure.Connectivity))
+        repository.complete(1, SearchOutcome.Failed(RepositoryFailure.Connectivity))
         runCurrent()
 
         assertEquals(SearchStatus.Results(SearchRequest("kotlin"), latest, incomplete = false), model.state.value.status)
@@ -130,13 +130,13 @@ class SearchViewModelTest {
         model.submit("original")
         runCurrent()
         val retryAt = clock.instant().plusSeconds(90)
-        repository.complete(0, SearchOutcome.Failed(SearchFailure.RateLimited(retryAt)))
+        repository.complete(0, SearchOutcome.Failed(RepositoryFailure.RateLimited(retryAt)))
         runCurrent()
 
         model.onAction(SearchAction.Retry)
         model.submit("different")
         runCurrent()
-        assertEquals(SearchStatus.Error(SearchRequest("different"), SearchFailure.RateLimited(retryAt)), model.state.value.status)
+        assertEquals(SearchStatus.Error(SearchRequest("different"), RepositoryFailure.RateLimited(retryAt)), model.state.value.status)
         assertEquals(1, repository.requests.size)
 
         clock.now = retryAt
@@ -164,7 +164,7 @@ class SearchViewModelTest {
         assertEquals(listOf("kotlin" to 1, "kotlin" to 2), repository.requests.map { it.query to it.page })
         assertEquals(SearchStatus.Results(SearchRequest("kotlin"), firstPage, false, SearchPagination.Loading), model.state.value.status)
 
-        val pageFailure = SearchFailure.Http(403)
+        val pageFailure = RepositoryFailure.Http(403)
         repository.complete(1, SearchOutcome.Failed(pageFailure))
         runCurrent()
         val failure = SearchPagination.Error(2, pageFailure)
@@ -213,7 +213,7 @@ class SearchViewModelTest {
         model.onAction(SearchAction.LoadNextPage)
         runCurrent()
 
-        val failure = SearchFailure.RateLimited(clock.instant().plusSeconds(30))
+        val failure = RepositoryFailure.RateLimited(clock.instant().plusSeconds(30))
         repository.complete(1, SearchOutcome.Failed(failure))
         runCurrent()
         model.onAction(SearchAction.Retry)
@@ -245,7 +245,7 @@ class SearchViewModelTest {
         assertTrue(repository.requests.isEmpty())
         model.onAction(SearchAction.Submit)
         runCurrent()
-        repository.complete(0, SearchOutcome.Failed(SearchFailure.Connectivity))
+        repository.complete(0, SearchOutcome.Failed(RepositoryFailure.Connectivity))
         runCurrent()
         model.onAction(SearchAction.Retry)
         runCurrent()
@@ -281,7 +281,7 @@ class SearchViewModelTest {
 
         val latest = listOf(repositorySummary(4))
         repository.complete(3, SearchOutcome.Found(latest, incomplete = false))
-        repository.complete(2, SearchOutcome.Failed(SearchFailure.Connectivity))
+        repository.complete(2, SearchOutcome.Failed(RepositoryFailure.Connectivity))
         repository.complete(1, SearchOutcome.Found(listOf(repositorySummary(2)), incomplete = false))
         runCurrent()
         assertEquals("unsubmitted draft", model.state.value.query)

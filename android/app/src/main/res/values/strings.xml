@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Repo Explorer</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System default</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_loading">Loading settings…</string>
+    <string name="settings_load_error">Couldn’t load settings.</string>
+    <string name="settings_saving">Saving theme…</string>
+    <string name="settings_save_error">Couldn’t save the theme. Try again.</string>
     <string name="search_query_label">Repository keyword</string>
     <string name="search_sort_option">Sort: %1$s</string>
     <string name="search_sort_best_match">Best match</string>
@@ -29,7 +38,10 @@
     <string name="repository_language">Language: %1$s</string>
     <string name="repository_stars">Stars: %1$,d</string>
     <string name="details_back">Back</string>
-    <string name="details_unavailable">Repository details are unavailable. Go back and try again.</string>
+    <string name="details_loading">Loading repository details…</string>
+    <string name="details_load_error">Couldn’t load repository details.</string>
+    <string name="details_not_found">This repository is unavailable or no longer public.</string>
+    <string name="details_saved_offline">Showing your saved copy. GitHub couldn’t be reached.</string>
     <string name="details_forks">Forks: %1$,d</string>
     <string name="details_updated">Updated: %1$s</string>
     <string name="details_open_github">Open on GitHub</string>
@@ -39,9 +51,10 @@
     <string name="navigation_search">Search repositories</string>
     <string name="navigation_favorites">Favorites</string>
     <string name="favorites_heading">Saved repositories</string>
-    <string name="favorites_empty">No favorites yet. Add a repository from its details screen.</string>
-    <string name="favorites_add">Add to favorites</string>
-    <string name="favorites_remove">Remove from favorites</string>
+    <string name="favorites_empty">No favorites yet. Tap a repository’s star to save it.</string>
+    <string name="favorites_add_repository">Add %1$s to favorites</string>
+    <string name="favorites_remove_repository">Remove %1$s from favorites</string>
+    <string name="favorites_load_error_retry">Retry loading favorites</string>
     <string name="favorites_loading">Loading favorites…</string>
     <string name="favorites_saving">Updating favorites…</string>
     <string name="favorites_load_error">Couldn’t load favorites.</string>
@@ -54,6 +67,6 @@
     <string name="search_error_query">GitHub rejected the query. Edit the search term and try again.</string>
     <string name="search_error_server">GitHub is temporarily unavailable. Try again.</string>
     <string name="search_error_api">GitHub didn’t accept the request.</string>
-    <string name="search_error_rate_limit">GitHub’s search limit was reached. Wait at least a minute before searching again.</string>
-    <string name="search_error_rate_limit_until">GitHub’s search limit was reached. Try again after %1$s.</string>
+    <string name="search_error_rate_limit">GitHub’s request limit was reached. Wait at least a minute before searching again.</string>
+    <string name="search_error_rate_limit_until">GitHub’s request limit was reached. Try again after %1$s.</string>
 </resources>

@@ -20,7 +20,11 @@ These criteria apply independently to Android and iOS unless marked as a reposit
 
 ## Details and navigation
 
-- Selecting a result or favorite opens details for that repository.
+- Selecting a result or favorite opens Details using only the repository ID and starts a GitHub request.
+- Loading and request errors are visible, and retry requests the same repository ID.
+- A late response cannot update a Details destination after its ViewModel is cleared.
+- A connectivity or timeout failure shows a labeled saved favorite snapshot when available.
+- An unavailable repository shows a not-found state.
 - Details display all required metadata and tolerate absent optional values.
 - Opening GitHub uses a validated canonical URL and the native external URL flow.
 - Native back navigation returns to the prior destination and preserves its results and scroll position.
@@ -28,11 +32,23 @@ These criteria apply independently to Android and iOS unless marked as a reposit
 ## Favorites and offline behavior
 
 - Adding a favorite persists it by repository ID and updates visible favorite state.
-- Removing a favorite removes it consistently from relevant screens.
+- Saving from a search result updates its star and the Favorites list without opening Details.
+- Removing from a favorite list item removes that item and clears its search result star.
+- The Details toolbar provides a back arrow and favorite star with accessible labels.
+- A pending favorite write disables repeat taps, and a failed write preserves its previous state and reports an error.
 - Favorites survive application restart.
 - With no network, persisted favorites remain viewable.
 - A persistence failure is reported and does not claim a write succeeded.
 - With no favorites, a helpful empty state is displayed.
+
+## Settings and theme
+
+- The main toolbar provides an accessible Settings icon.
+- Settings back navigation restores the previous destination, including the search draft and list position.
+- System default follows device appearance changes, while Light and Dark override them.
+- A selected theme applies throughout the app and survives a restart.
+- A failed save retains the previously confirmed selection and displays feedback.
+- A failed read offers retry and prevents writes until settings are available.
 
 ## Errors and quality
 

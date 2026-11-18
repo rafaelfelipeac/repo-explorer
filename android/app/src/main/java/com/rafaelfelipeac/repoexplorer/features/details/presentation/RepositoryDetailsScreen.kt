@@ -9,12 +9,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,15 +25,21 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.rafaelfelipeac.repoexplorer.R
+import com.rafaelfelipeac.repoexplorer.core.model.RepositoryFailure
 import com.rafaelfelipeac.repoexplorer.core.model.RepositorySummary
-import com.rafaelfelipeac.repoexplorer.core.ui.components.RetryMessage
+import com.rafaelfelipeac.repoexplorer.core.model.canRetry
+import com.rafaelfelipeac.repoexplorer.core.ui.components.RepositoryFavoriteButton
+import com.rafaelfelipeac.repoexplorer.core.ui.components.RepositoryFavoriteFeedback
 import com.rafaelfelipeac.repoexplorer.core.ui.format.formatLocalOrNull
+import com.rafaelfelipeac.repoexplorer.core.ui.format.repositoryFailureMessage
+import com.rafaelfelipeac.repoexplorer.core.ui.model.RepositoryFavoriteState
 import com.rafaelfelipeac.repoexplorer.core.ui.theme.Dimens.ScreenPadding
 import com.rafaelfelipeac.repoexplorer.core.ui.theme.Dimens.SpacingLg
 import com.rafaelfelipeac.repoexplorer.core.ui.theme.Dimens.SpacingSm
@@ -38,31 +47,56 @@ import com.rafaelfelipeac.repoexplorer.core.ui.theme.Dimens.SpacingXs
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun RepositoryDetailsScreen(
-    repository: RepositorySummary?,
-    loadingRepository: Boolean,
+    state: RepositoryDetailsUiState,
+    onAction: (RepositoryDetailsAction) -> Unit,
     favorite: RepositoryFavoriteState,
     onSetFavorite: (RepositorySummary, Boolean) -> Unit,
     onRetryFavorites: () -> Unit,
     onBack: () -> Unit,
     onOpenGitHub: (String) -> Boolean,
 ) {
+    val repository = (state as? RepositoryDetailsUiState.Loaded)?.repository
     Column(Modifier.fillMaxSize()) {
-        TextButton(
-            onClick = onBack,
-            modifier = Modifier.padding(start = SpacingSm),
-        ) {
-            Text(stringResource(R.string.details_back))
-        }
-        if (repository == null) {
-            Text(
-                text = stringResource(if (loadingRepository) R.string.favorites_loading else R.string.details_unavailable),
+        TopAppBar(
+            title = {},
+            navigationIcon = {
+                IconButton(onClick = onBack) {
+                    Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.details_back))
+                }
+            },
+            actions = {
+                if (repository != null) {
+                    RepositoryFavoriteButton(
+                        repositoryName = repository.owner + "/" + repository.name,
+                        state = favorite,
+                        onSetFavorite = { onSetFavorite(repository, it) },
+                        onRetry = onRetryFavorites,
+                    )
+                }
+            },
+        )
+        when (state) {
+            RepositoryDetailsUiState.Loading -> Column(
                 modifier = Modifier.padding(ScreenPadding),
-                style = typography.bodyLarge,
+                verticalArrangement = Arrangement.spacedBy(SpacingSm),
+            ) {
+                CircularProgressIndicator()
+                Text(stringResource(R.string.details_loading))
+            }
+            is RepositoryDetailsUiState.Error -> DetailsError(state.failure) {
+                onAction(RepositoryDetailsAction.Retry)
+            }
+            is RepositoryDetailsUiState.Loaded -> RepositoryDetails(
+                repository = state.repository,
+                favorite = favorite,
+                offline = state.offline,
+                onRetry = { onAction(RepositoryDetailsAction.Retry) },
+                onRetryFavorites = onRetryFavorites,
+                onOpenGitHub = onOpenGitHub,
             )
-        } else {
-            RepositoryDetails(repository, favorite, onSetFavorite, onRetryFavorites, onOpenGitHub)
         }
     }
 }
@@ -71,7 +105,8 @@ internal fun RepositoryDetailsScreen(
 private fun RepositoryDetails(
     repository: RepositorySummary,
     favorite: RepositoryFavoriteState,
-    onSetFavorite: (RepositorySummary, Boolean) -> Unit,
+    offline: Boolean,
+    onRetry: () -> Unit,
     onRetryFavorites: () -> Unit,
     onOpenGitHub: (String) -> Boolean,
 ) {
@@ -95,6 +130,10 @@ private fun RepositoryDetails(
                 style = typography.titleMedium,
             )
         }
+        if (offline) {
+            Text(stringResource(R.string.details_saved_offline))
+            Button(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
+        }
         repository.description?.let { Text(it, style = typography.bodyLarge) }
         HorizontalDivider()
         Column(verticalArrangement = Arrangement.spacedBy(SpacingSm)) {
@@ -104,7 +143,7 @@ private fun RepositoryDetails(
             val updated = repository.updatedAt?.formatLocalOrNull(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
             updated?.let { Text(stringResource(R.string.details_updated, it)) }
         }
-        FavoriteControl(favorite, { onSetFavorite(repository, it) }, onRetryFavorites)
+        RepositoryFavoriteFeedback(favorite, onRetryFavorites)
         HorizontalDivider()
         val url = repository.gitHubUrl
         if (url == null) {
@@ -131,35 +170,24 @@ private fun RepositoryDetails(
 }
 
 @Composable
-private fun FavoriteControl(
-    state: RepositoryFavoriteState,
-    onSetFavorite: (Boolean) -> Unit,
-    onRetry: () -> Unit,
-) {
-    when (state) {
-        RepositoryFavoriteState.Loading -> Text(stringResource(R.string.favorites_loading))
-        RepositoryFavoriteState.ReadFailed -> RetryMessage(stringResource(R.string.favorites_load_error), onRetry)
-        is RepositoryFavoriteState.Ready -> {
-            Column(verticalArrangement = Arrangement.spacedBy(SpacingXs)) {
-                OutlinedButton(
-                    onClick = { onSetFavorite(!state.saved) },
-                    enabled = !state.pending,
-                ) {
-                    val label = when {
-                        state.pending -> R.string.favorites_saving
-                        state.saved -> R.string.favorites_remove
-                        else -> R.string.favorites_add
-                    }
-                    Text(stringResource(label))
-                }
-                if (state.failed) {
-                    Text(
-                        stringResource(R.string.favorites_update_error),
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                        color = colorScheme.error,
-                    )
-                }
-            }
+private fun DetailsError(failure: RepositoryFailure, onRetry: () -> Unit) {
+    Column(
+        modifier = Modifier.padding(ScreenPadding),
+        verticalArrangement = Arrangement.spacedBy(SpacingSm),
+    ) {
+        Text(
+            text = stringResource(R.string.details_load_error),
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            style = typography.titleMedium,
+        )
+        val message = if (failure == RepositoryFailure.Http(404)) {
+            stringResource(R.string.details_not_found)
+        } else {
+            repositoryFailureMessage(failure)
+        }
+        Text(message)
+        if (failure.canRetry() || failure is RepositoryFailure.RateLimited) {
+            Button(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
         }
     }
 }

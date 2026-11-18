@@ -12,10 +12,11 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.rafaelfelipeac.repoexplorer.R
 import com.rafaelfelipeac.repoexplorer.app.navigation.RepoExplorerNavigation
+import com.rafaelfelipeac.repoexplorer.core.model.RepositoryFailure
 import com.rafaelfelipeac.repoexplorer.core.model.RepositorySummary
 import com.rafaelfelipeac.repoexplorer.features.favorites.presentation.FavoritesUiState
-import com.rafaelfelipeac.repoexplorer.features.search.domain.SearchFailure
 import com.rafaelfelipeac.repoexplorer.features.search.domain.SearchRequest
+import com.rafaelfelipeac.repoexplorer.features.settings.presentation.SettingsUiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -42,7 +43,10 @@ class SearchPaginationTest {
         rule.setContent {
             MaterialTheme {
                 RepoExplorerNavigation(
+                    settingsState = MutableStateFlow(SettingsUiState(loading = false)),
+                    onSettingsAction = {},
                     searchState = searchState,
+                    createDetailsViewModel = { error("Unexpected navigation to Details") },
                     onSearchAction = { action ->
                         actions += action
                         val status = when (action) {
@@ -70,7 +74,7 @@ class SearchPaginationTest {
         rule.runOnIdle {
             assertEquals(listOf(SearchAction.LoadNextPage), actions)
             searchState.value = searchState.value.copy(
-                status = results.copy(pagination = SearchPagination.Error(2, SearchFailure.Http(403))),
+                status = results.copy(pagination = SearchPagination.Error(2, RepositoryFailure.Http(403))),
             )
         }
 

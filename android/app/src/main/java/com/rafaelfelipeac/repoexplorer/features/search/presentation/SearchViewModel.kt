@@ -2,12 +2,12 @@ package com.rafaelfelipeac.repoexplorer.features.search.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.rafaelfelipeac.repoexplorer.core.model.RepositoryFailure
+import com.rafaelfelipeac.repoexplorer.core.model.canRetry
 import com.rafaelfelipeac.repoexplorer.features.search.domain.RepositorySearch
-import com.rafaelfelipeac.repoexplorer.features.search.domain.SearchFailure
 import com.rafaelfelipeac.repoexplorer.features.search.domain.SearchOptions
 import com.rafaelfelipeac.repoexplorer.features.search.domain.SearchOutcome
 import com.rafaelfelipeac.repoexplorer.features.search.domain.SearchRequest
-import com.rafaelfelipeac.repoexplorer.features.search.domain.canRetry
 import java.time.Clock
 import java.time.Instant
 import kotlinx.coroutines.Job
@@ -83,7 +83,7 @@ internal class SearchViewModel(
                 it.copy(
                     queryRequired = false,
                     options = request.options,
-                    status = SearchStatus.Error(request, SearchFailure.RateLimited(retryAt)),
+                    status = SearchStatus.Error(request, RepositoryFailure.RateLimited(retryAt)),
                 )
             }
             return
@@ -129,7 +129,7 @@ internal class SearchViewModel(
             // Reject responses from superseded requests, even if the repository ignored cancellation.
             ensureActive()
             val failure = (outcome as? SearchOutcome.Failed)?.reason
-            if (failure is SearchFailure.RateLimited) {
+            if (failure is RepositoryFailure.RateLimited) {
                 nextSearchAt = failure.retryAt ?: clock.instant().plusSeconds(60)
             }
             val status = toStatus(outcome)

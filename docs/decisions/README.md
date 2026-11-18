@@ -6,3 +6,5 @@ Create `NNNN-short-title.md` with status, context, decision, consequences, and a
 
 - [ADR 0001 — Independent Native Applications](0001-independent-native-applications.md)
 - [ADR 0002 — Android Offline Favorites](0002-android-offline-favorites.md)
+- [ADR 0003 — ID-based Repository Details](0003-id-based-repository-details.md)
+- [ADR 0004 — Android Theme Preferences](0004-android-theme-preferences.md)

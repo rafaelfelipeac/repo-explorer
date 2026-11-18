@@ -1,7 +1,7 @@
 package com.rafaelfelipeac.repoexplorer.features.search.presentation
 
+import com.rafaelfelipeac.repoexplorer.core.model.RepositoryFailure
 import com.rafaelfelipeac.repoexplorer.core.model.RepositorySummary
-import com.rafaelfelipeac.repoexplorer.features.search.domain.SearchFailure
 import com.rafaelfelipeac.repoexplorer.features.search.domain.SearchOptions
 import com.rafaelfelipeac.repoexplorer.features.search.domain.SearchRequest
 
@@ -29,7 +29,7 @@ internal sealed interface SearchStatus {
         val pagination: SearchPagination = SearchPagination.End,
     ) : SearchStatus
     data class Empty(override val request: SearchRequest, val incomplete: Boolean) : SearchStatus
-    data class Error(override val request: SearchRequest, val failure: SearchFailure) : SearchStatus
+    data class Error(override val request: SearchRequest, val failure: RepositoryFailure) : SearchStatus
 }
 
 internal sealed interface SearchPagination {
@@ -37,5 +37,5 @@ internal sealed interface SearchPagination {
     data object LimitReached : SearchPagination
     data object Loading : SearchPagination
     data class Available(val page: Int) : SearchPagination
-    data class Error(val page: Int, val failure: SearchFailure) : SearchPagination
+    data class Error(val page: Int, val failure: RepositoryFailure) : SearchPagination
 }

@@ -11,7 +11,9 @@ internal fun validatedRepositoryUrl(candidate: String, owner: String, name: Stri
     } catch (_: URISyntaxException) {
         return null
     }
+
     val authority = uri.rawAuthority
+
     if (!uri.scheme.equals("https", ignoreCase = true) ||
         !(authority.equals("github.com", ignoreCase = true) || authority.equals("github.com:443", ignoreCase = true)) ||
         uri.rawQuery != null ||
@@ -20,6 +22,7 @@ internal fun validatedRepositoryUrl(candidate: String, owner: String, name: Stri
     ) {
         return null
     }
+
     return "https://github.com${uri.rawPath}"
 }
 

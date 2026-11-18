@@ -18,6 +18,7 @@ import com.rafaelfelipeac.repoexplorer.R
 import com.rafaelfelipeac.repoexplorer.core.model.RepositorySummary
 import com.rafaelfelipeac.repoexplorer.core.ui.components.RepositoryCard
 import com.rafaelfelipeac.repoexplorer.core.ui.components.RetryMessage
+import com.rafaelfelipeac.repoexplorer.core.ui.model.RepositoryFavoriteState
 import com.rafaelfelipeac.repoexplorer.core.ui.theme.Dimens.ScreenPadding
 import com.rafaelfelipeac.repoexplorer.core.ui.theme.Dimens.SpacingLg
 
@@ -26,6 +27,8 @@ internal fun FavoritesScreen(
     content: FavoritesContent,
     listState: LazyListState,
     onRepositorySelected: (RepositorySummary) -> Unit,
+    favoriteState: (Long) -> RepositoryFavoriteState,
+    onSetFavorite: (RepositorySummary, Boolean) -> Unit,
     onRetry: () -> Unit,
 ) {
     LazyColumn(
@@ -50,7 +53,13 @@ internal fun FavoritesScreen(
                 item { Text(stringResource(R.string.favorites_empty)) }
             } else {
                 items(content.repositories, key = { it.id }) { repository ->
-                    RepositoryCard(repository, onClick = { onRepositorySelected(repository) })
+                    RepositoryCard(
+                        repository = repository,
+                        favorite = favoriteState(repository.id),
+                        onSetFavorite = { onSetFavorite(repository, it) },
+                        onRetryFavorites = onRetry,
+                        onClick = { onRepositorySelected(repository) },
+                    )
                 }
             }
         }

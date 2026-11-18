@@ -24,7 +24,6 @@ internal class FavoritesViewModel(private val repository: FavoritesRepository) :
             FavoritesAction.RetryLoad -> {
                 if (state.value.content == FavoritesContent.ReadFailed) observeFavorites()
             }
-            is FavoritesAction.Select -> mutableState.update { it.copy(selected = action.repository) }
             is FavoritesAction.SetSaved -> setSaved(action.repository, action.saved)
         }
     }

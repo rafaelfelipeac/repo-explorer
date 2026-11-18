@@ -6,7 +6,6 @@ internal data class FavoritesUiState(
     val content: FavoritesContent = FavoritesContent.Loading,
     val pendingIds: Set<Long> = emptySet(),
     val failedIds: Set<Long> = emptySet(),
-    val selected: RepositorySummary? = null,
 )
 
 internal sealed interface FavoritesContent {

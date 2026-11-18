@@ -20,6 +20,7 @@ A user wants to find repositories by keyword, assess relevant metadata, inspect 
 - Offline access to persisted favorite metadata.
 - Loading, empty, malformed-response, connectivity, timeout, API, and rate-limit states.
 - Native platform navigation and automated tests for important behavior.
+- A Settings screen with a persistent System default, Light, or Dark theme choice.
 
 ## Out of scope for the initial product
 

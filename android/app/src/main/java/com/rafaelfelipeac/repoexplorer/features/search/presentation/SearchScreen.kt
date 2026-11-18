@@ -24,13 +24,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import com.rafaelfelipeac.repoexplorer.R
+import com.rafaelfelipeac.repoexplorer.core.model.RepositorySummary
+import com.rafaelfelipeac.repoexplorer.core.model.canRetry
 import com.rafaelfelipeac.repoexplorer.core.ui.components.RepositoryCard
-import com.rafaelfelipeac.repoexplorer.core.ui.format.formatLocalOrNull
+import com.rafaelfelipeac.repoexplorer.core.ui.format.repositoryFailureMessage
+import com.rafaelfelipeac.repoexplorer.core.ui.model.RepositoryFavoriteState
 import com.rafaelfelipeac.repoexplorer.core.ui.theme.Dimens.ProgressIndicatorSize
 import com.rafaelfelipeac.repoexplorer.core.ui.theme.Dimens.ProgressIndicatorStrokeWidth
 import com.rafaelfelipeac.repoexplorer.core.ui.theme.Dimens.ScreenPadding
@@ -38,10 +40,6 @@ import com.rafaelfelipeac.repoexplorer.core.ui.theme.Dimens.SpacingLg
 import com.rafaelfelipeac.repoexplorer.core.ui.theme.Dimens.SpacingMd
 import com.rafaelfelipeac.repoexplorer.core.ui.theme.Dimens.SpacingSm
 import com.rafaelfelipeac.repoexplorer.core.ui.theme.Dimens.SpacingXs
-import com.rafaelfelipeac.repoexplorer.features.search.domain.SearchFailure
-import com.rafaelfelipeac.repoexplorer.features.search.domain.canRetry
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import kotlinx.coroutines.flow.first
 
 private const val PREFETCH_DISTANCE = 4
@@ -51,6 +49,9 @@ internal fun SearchScreen(
     state: SearchUiState,
     onAction: (SearchAction) -> Unit,
     onRepositorySelected: (Long) -> Unit,
+    favoriteState: (Long) -> RepositoryFavoriteState,
+    onSetFavorite: (RepositorySummary, Boolean) -> Unit,
+    onRetryFavorites: () -> Unit,
     listState: LazyListState,
     modifier: Modifier = Modifier,
 ) {
@@ -86,11 +87,6 @@ internal fun SearchScreen(
     ) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(SpacingMd)) {
-                Text(
-                    text = stringResource(R.string.app_name),
-                    modifier = Modifier.semantics { heading() },
-                    style = typography.headlineMedium,
-                )
                 OutlinedTextField(
                     value = state.query,
                     onValueChange = { onAction(SearchAction.EditQuery(it)) },
@@ -106,13 +102,13 @@ internal fun SearchScreen(
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { submit() }),
                 )
-                SearchOptionsControls(state.options, onAction)
                 Button(
                     onClick = submit,
                     enabled = status != SearchStatus.Loading(state.draftRequest),
                 ) {
                     Text(stringResource(R.string.search_submit))
                 }
+                SearchOptionsControls(state.options, onAction)
             }
         }
 
@@ -140,7 +136,7 @@ internal fun SearchScreen(
             is SearchStatus.Error -> item {
                 Column(verticalArrangement = Arrangement.spacedBy(SpacingSm)) {
                     SearchMessage(stringResource(R.string.search_error_title, status.request.keyword))
-                    Text(failureMessage(status.failure), style = typography.bodyMedium)
+                    Text(repositoryFailureMessage(status.failure), style = typography.bodyMedium)
                     if (status.failure.canRetry()) {
                         Button(onClick = { onAction(SearchAction.Retry) }) {
                             Text(stringResource(R.string.action_retry))
@@ -158,7 +154,13 @@ internal fun SearchScreen(
                     }
                 }
                 items(status.repositories, key = { it.id }) { repository ->
-                    RepositoryCard(repository, onClick = { onRepositorySelected(repository.id) })
+                    RepositoryCard(
+                        repository = repository,
+                        favorite = favoriteState(repository.id),
+                        onSetFavorite = { onSetFavorite(repository, it) },
+                        onRetryFavorites = onRetryFavorites,
+                        onClick = { onRepositorySelected(repository.id) },
+                    )
                 }
                 when (val pagination = status.pagination) {
                     SearchPagination.End, is SearchPagination.Available -> Unit
@@ -177,7 +179,7 @@ internal fun SearchScreen(
                     is SearchPagination.Error -> item {
                         Column(verticalArrangement = Arrangement.spacedBy(SpacingSm)) {
                             SearchMessage(stringResource(R.string.search_page_error))
-                            Text(failureMessage(pagination.failure), style = typography.bodyMedium)
+                            Text(repositoryFailureMessage(pagination.failure), style = typography.bodyMedium)
                             Button(onClick = { onAction(SearchAction.Retry) }) {
                                 Text(stringResource(R.string.action_retry))
                             }
@@ -196,28 +198,4 @@ private fun SearchMessage(text: String) {
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         style = typography.titleMedium,
     )
-}
-
-@Composable
-private fun failureMessage(failure: SearchFailure): String = when (failure) {
-    SearchFailure.Connectivity -> stringResource(R.string.search_error_connection)
-    SearchFailure.Timeout -> stringResource(R.string.search_error_timeout)
-    SearchFailure.InvalidResponse -> stringResource(R.string.search_error_response)
-    SearchFailure.Unexpected -> stringResource(R.string.search_error_unexpected)
-    is SearchFailure.Http -> stringResource(
-        when (failure.status) {
-            408 -> R.string.search_error_timeout
-            422 -> R.string.search_error_query
-            in 500..599 -> R.string.search_error_server
-            else -> R.string.search_error_api
-        },
-    )
-    is SearchFailure.RateLimited -> {
-        val retryAt = failure.retryAt?.formatLocalOrNull(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT))
-        if (retryAt == null) {
-            stringResource(R.string.search_error_rate_limit)
-        } else {
-            stringResource(R.string.search_error_rate_limit_until, retryAt)
-        }
-    }
 }

@@ -34,16 +34,25 @@ Whitespace-only input must not start a request. The UI should explain that a sea
 
 ## Repository details
 
-Details show repository and owner names, description, language, stars, forks, and canonical URL. Optional metadata is omitted or represented consistently when absent. The favorite state is visible and can be toggled. Invalid external URLs are not opened and produce safe feedback.
+Details receive only a repository ID and request its metadata from GitHub on entry. Loading, retryable failures, rate limits, and unavailable repositories have explicit states. Saved favorite metadata remains available as a labeled fallback after connectivity or timeout failures.
+
+Details show repository and owner names, description, language, stars, forks, and canonical URL. Optional metadata is omitted or represented consistently when absent. The favorite state is visible and can be toggled. Android provides a star in the Details toolbar and a back-arrow button for native back navigation. Invalid external URLs are not opened and produce safe feedback.
 
 ## Favorites
 
 - Favoriting persists a repository snapshot locally using the stable GitHub repository ID as identity.
 - Repeating add or remove operations is idempotent.
 - Favorites are readable without network access and remain after app restart.
-- Removing a favorite updates both details and favorites views consistently.
+- A repository can be saved or removed with a star from a search result, favorite list item, or Details toolbar.
+- Removing a favorite updates search, details, and favorites views consistently.
 - The empty favorites state explains how to add items.
 - A local persistence failure is surfaced without falsely changing the visible committed state.
+
+## Settings and theme
+
+A settings icon in the main toolbar opens Settings. Native back navigation returns to the previous destination and preserves its state.
+
+Theme choices are System default, Light, and Dark. System default follows the device appearance and is the initial setting. An explicit Light or Dark choice overrides the device appearance throughout the app. A successful change is persisted locally and survives restart. Pending saves prevent duplicate changes. Failed reads offer retry, and failed saves retain the last confirmed theme and show feedback.
 
 ## Error behavior
 

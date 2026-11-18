@@ -42,7 +42,15 @@ The top-level response fields used are `total_count`, `incomplete_results`, and 
 
 Unknown fields must be ignored. Missing or invalid required fields produce a decoding/data error rather than invented values. Nullable optional fields must be supported.
 
-Android decodes metadata for both the cards and the Details screen from the same response. An unusable URL suppresses the external link while leaving the repository metadata available. An incomplete result is labeled even when it has no items.
+Android maps search cards and Details responses through the same repository metadata mapper. An unusable URL suppresses the external link while leaving the repository metadata available. An incomplete result is labeled even when it has no items.
+
+## Repository details request
+
+Android requests `GET /repositories/{repository_id}` whenever a new Details destination opens. The numeric ID is its only navigation argument. The response must contain valid repository metadata and the requested ID. A missing repository produces a not-found state.
+
+This ID endpoint accepts unauthenticated requests but is omitted from GitHub's public REST reference. Its behavior was verified with a public repository. The data implementation isolates this dependency. See [ADR 0003](../docs/decisions/0003-id-based-repository-details.md).
+
+A connectivity or timeout failure may display an existing Room favorite snapshot with a saved-copy message and retry action. Other failures produce an error state. Successful network reads leave saved favorite snapshots intact.
 
 ## HTTP and transport behavior
 

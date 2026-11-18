@@ -1,7 +1,7 @@
 package com.rafaelfelipeac.repoexplorer.features.search.data
 
+import com.rafaelfelipeac.repoexplorer.core.model.RepositoryFailure
 import com.rafaelfelipeac.repoexplorer.core.model.RepositorySummary
-import com.rafaelfelipeac.repoexplorer.features.search.domain.SearchFailure
 import com.rafaelfelipeac.repoexplorer.features.search.domain.SearchLanguage
 import com.rafaelfelipeac.repoexplorer.features.search.domain.SearchOptions
 import com.rafaelfelipeac.repoexplorer.features.search.domain.SearchOutcome
@@ -101,7 +101,7 @@ class GitHubSearchRepositoryTest {
 
         assertEquals(SearchOutcome.Found(emptyList(), incomplete = false), repository.search(SearchRequest("query")))
         repeat(3) {
-            assertEquals(SearchOutcome.Failed(SearchFailure.InvalidResponse), repository.search(SearchRequest("query")))
+            assertEquals(SearchOutcome.Failed(RepositoryFailure.InvalidResponse), repository.search(SearchRequest("query")))
         }
     }
 
@@ -135,7 +135,7 @@ class GitHubSearchRepositoryTest {
             repository.search(SearchRequest("query")),
         )
         repeat(invalidItems.size) {
-            assertEquals(SearchOutcome.Failed(SearchFailure.InvalidResponse), repository.search(SearchRequest("query")))
+            assertEquals(SearchOutcome.Failed(RepositoryFailure.InvalidResponse), repository.search(SearchRequest("query")))
         }
     }
 
@@ -155,9 +155,9 @@ class GitHubSearchRepositoryTest {
         )
         val repository = repository()
 
-        assertEquals(SearchOutcome.Failed(SearchFailure.RateLimited(retryAt)), repository.search(SearchRequest("query")))
-        assertEquals(SearchOutcome.Failed(SearchFailure.RateLimited(now.plusSeconds(30))), repository.search(SearchRequest("query")))
-        assertEquals(SearchOutcome.Failed(SearchFailure.RateLimited(null)), repository.search(SearchRequest("query")))
+        assertEquals(SearchOutcome.Failed(RepositoryFailure.RateLimited(retryAt)), repository.search(SearchRequest("query")))
+        assertEquals(SearchOutcome.Failed(RepositoryFailure.RateLimited(now.plusSeconds(30))), repository.search(SearchRequest("query")))
+        assertEquals(SearchOutcome.Failed(RepositoryFailure.RateLimited(null)), repository.search(SearchRequest("query")))
     }
 
     @Test
@@ -167,7 +167,7 @@ class GitHubSearchRepositoryTest {
         val repository = repository()
 
         codes.forEach { code ->
-            assertEquals(SearchOutcome.Failed(SearchFailure.Http(code)), repository.search(SearchRequest("query")))
+            assertEquals(SearchOutcome.Failed(RepositoryFailure.Http(code)), repository.search(SearchRequest("query")))
         }
     }
 
@@ -178,10 +178,10 @@ class GitHubSearchRepositoryTest {
         val slowClient = client.newBuilder().readTimeout(200, TimeUnit.MILLISECONDS).build()
 
         assertEquals(
-            SearchOutcome.Failed(SearchFailure.Connectivity),
+            SearchOutcome.Failed(RepositoryFailure.Connectivity),
             repository(disconnectedClient).search(SearchRequest("query")),
         )
-        assertEquals(SearchOutcome.Failed(SearchFailure.Timeout), repository(slowClient).search(SearchRequest("query")))
+        assertEquals(SearchOutcome.Failed(RepositoryFailure.Timeout), repository(slowClient).search(SearchRequest("query")))
     }
 
     @Test

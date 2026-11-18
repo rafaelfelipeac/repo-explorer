@@ -19,8 +19,10 @@ import com.rafaelfelipeac.repoexplorer.features.search.domain.SearchOptions
 import com.rafaelfelipeac.repoexplorer.features.search.domain.SearchOutcome
 import com.rafaelfelipeac.repoexplorer.features.search.domain.SearchRequest
 import com.rafaelfelipeac.repoexplorer.features.search.domain.SearchSort
+import com.rafaelfelipeac.repoexplorer.features.settings.presentation.SettingsUiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -38,7 +40,10 @@ class SearchOptionsTest {
         rule.setContent {
             MaterialTheme {
                 RepoExplorerNavigation(
+                    settingsState = MutableStateFlow(SettingsUiState(loading = false)),
+                    onSettingsAction = {},
                     searchState = viewModel.state,
+                    createDetailsViewModel = { error("Unexpected navigation to Details") },
                     onSearchAction = viewModel::onAction,
                     favoritesState = favoritesState,
                     onFavoritesAction = {},
@@ -46,6 +51,12 @@ class SearchOptionsTest {
                 )
             }
         }
+
+        val inputBounds = rule.onNodeWithText("Repository keyword").fetchSemanticsNode().boundsInRoot
+        val searchBounds = rule.onNodeWithText("Search").fetchSemanticsNode().boundsInRoot
+        val filterBounds = rule.onNodeWithText("Sort: Best match").fetchSemanticsNode().boundsInRoot
+        assertTrue(inputBounds.bottom <= searchBounds.top)
+        assertTrue(searchBounds.bottom <= filterBounds.top)
 
         rule.onNodeWithText("Repository keyword").performTextInput("compiler")
         rule.onNodeWithText("Search").performClick()

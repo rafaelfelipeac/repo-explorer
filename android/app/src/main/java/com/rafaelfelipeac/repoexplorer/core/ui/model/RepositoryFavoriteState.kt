@@ -1,4 +1,4 @@
-package com.rafaelfelipeac.repoexplorer.features.details.presentation
+package com.rafaelfelipeac.repoexplorer.core.ui.model
 
 internal sealed interface RepositoryFavoriteState {
     data object Loading : RepositoryFavoriteState

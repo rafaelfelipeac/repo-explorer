@@ -6,19 +6,25 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.rafaelfelipeac.repoexplorer.app.navigation.RepoExplorerNavigation
 import com.rafaelfelipeac.repoexplorer.core.model.RepositorySummary
+import com.rafaelfelipeac.repoexplorer.features.details.domain.RepositoryDetails
+import com.rafaelfelipeac.repoexplorer.features.details.domain.RepositoryDetailsOutcome
+import com.rafaelfelipeac.repoexplorer.features.favorites.domain.FavoritesRepository
 import com.rafaelfelipeac.repoexplorer.features.favorites.presentation.FavoritesContent
 import com.rafaelfelipeac.repoexplorer.features.favorites.presentation.FavoritesUiState
 import com.rafaelfelipeac.repoexplorer.features.search.domain.SearchRequest
 import com.rafaelfelipeac.repoexplorer.features.search.presentation.SearchStatus
 import com.rafaelfelipeac.repoexplorer.features.search.presentation.SearchUiState
+import com.rafaelfelipeac.repoexplorer.features.settings.presentation.SettingsUiState
 import java.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -46,7 +52,7 @@ class RepositoryDetailsNavigationTest {
 
         rule.onNodeWithText(selected.name).assertIsDisplayed()
         rule.onNodeWithText("Owner: sample").assertIsDisplayed()
-        rule.onNodeWithText("Description of repository-24").assertIsDisplayed()
+        rule.onNodeWithText("Fresh details for repository-24").assertIsDisplayed()
         rule.onNodeWithText("Language: Kotlin").assertIsDisplayed()
         rule.onNodeWithText("Stars: 24").assertIsDisplayed()
         rule.onNodeWithText("Forks: 48").assertIsDisplayed()
@@ -73,7 +79,7 @@ class RepositoryDetailsNavigationTest {
 
         rule.onNodeWithText("A valid GitHub link isn’t available for this repository.").assertIsDisplayed()
         rule.onNodeWithText("Open on GitHub").assertDoesNotExist()
-        rule.onNodeWithText("Back").performClick()
+        rule.onNodeWithContentDescription("Back").performClick()
 
         rule.onNodeWithText("Results for “kotlin”").assertIsDisplayed()
         rule.onNodeWithText(selected.name).assertIsDisplayed()
@@ -101,7 +107,26 @@ class RepositoryDetailsNavigationTest {
         rule.setContent {
             MaterialTheme {
                 RepoExplorerNavigation(
+                    settingsState = MutableStateFlow(SettingsUiState(loading = false)),
+                    onSettingsAction = {},
                     searchState = searchState,
+                    createDetailsViewModel = { id ->
+                        RepositoryDetailsViewModel(
+                            repositoryId = id,
+                            details = RepositoryDetails { requestedId ->
+                                assertEquals(id, requestedId)
+                                val found = repositories.single { it.id == requestedId }
+                                RepositoryDetailsOutcome.Found(
+                                    found.copy(description = found.description?.let { "Fresh details for " + found.name }),
+                                )
+                            },
+                            favorites = object : FavoritesRepository {
+                                override fun observeFavorites() = flowOf(emptyList<RepositorySummary>())
+                                override suspend fun save(repository: RepositorySummary) = error("Unexpected save")
+                                override suspend fun remove(repositoryId: Long) = error("Unexpected removal")
+                            },
+                        )
+                    },
                     onSearchAction = {},
                     favoritesState = favoritesState,
                     onFavoritesAction = {},
