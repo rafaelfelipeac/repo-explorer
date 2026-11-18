@@ -18,4 +18,4 @@ Start an API 34 emulator or connect a device running API 26 or higher. Run the i
 
 To install the APK without running tests, use `./gradlew :app:installDebug`. The APK is at `app/build/outputs/apk/debug/app-debug.apk`. The debug build uses Android's standard debug signing.
 
-To try a real search, run the app on a device with internet access, enter a keyword such as `jetpack compose`, and submit it. Scroll, open a result, then go back to check the original list position. Save a result, turn off connectivity, relaunch the app, and open it from Favorites. Automated tests use controlled responses and run without querying GitHub.
+To try a real search, run the app on a device with internet access, enter a keyword such as `jetpack compose`, and submit it. Try Most stars, then apply a language such as Kotlin and confirm the results reload. Scroll to load more results, open a result, then go back to check the original list position. Save a result, turn off connectivity, relaunch the app, and open it from Favorites. Automated tests use controlled responses and run without querying GitHub.

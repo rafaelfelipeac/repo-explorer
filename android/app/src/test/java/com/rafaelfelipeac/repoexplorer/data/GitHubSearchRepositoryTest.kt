@@ -3,6 +3,10 @@ package com.rafaelfelipeac.repoexplorer.data
 import com.rafaelfelipeac.repoexplorer.domain.RepositorySummary
 import com.rafaelfelipeac.repoexplorer.domain.SearchFailure
 import com.rafaelfelipeac.repoexplorer.domain.SearchOutcome
+import com.rafaelfelipeac.repoexplorer.domain.SearchLanguage
+import com.rafaelfelipeac.repoexplorer.domain.SearchOptions
+import com.rafaelfelipeac.repoexplorer.domain.SearchRequest
+import com.rafaelfelipeac.repoexplorer.domain.SearchSort
 import java.io.IOException
 import java.time.Clock
 import java.time.Instant
@@ -49,7 +53,7 @@ class GitHubSearchRepositoryTest {
         )
 
         val query = "C++ & toolkit language:Kotlin"
-        val outcome = repository().search(query)
+        val outcome = repository().search(SearchRequest(query))
         val request = server.takeRequest(1, TimeUnit.SECONDS)
 
         assertNotNull(request)
@@ -63,6 +67,8 @@ class GitHubSearchRepositoryTest {
         assertEquals("2026-03-10", request.getHeader("X-GitHub-Api-Version"))
         assertEquals("RepoExplorer-Android", request.getHeader("User-Agent"))
         assertNull(request.getHeader("Authorization"))
+        assertNull(request.requestUrl?.queryParameter("sort"))
+        assertNull(request.requestUrl?.queryParameter("order"))
         assertEquals(
             SearchOutcome.Found(
                 listOf(
@@ -93,9 +99,9 @@ class GitHubSearchRepositoryTest {
         server.enqueue(MockResponse().setResponseCode(204))
         val repository = repository()
 
-        assertEquals(SearchOutcome.Found(emptyList(), incomplete = false), repository.search("query"))
+        assertEquals(SearchOutcome.Found(emptyList(), incomplete = false), repository.search(SearchRequest("query")))
         repeat(3) {
-            assertEquals(SearchOutcome.Failed(SearchFailure.InvalidResponse), repository.search("query"))
+            assertEquals(SearchOutcome.Failed(SearchFailure.InvalidResponse), repository.search(SearchRequest("query")))
         }
     }
 
@@ -126,10 +132,10 @@ class GitHubSearchRepositoryTest {
                 listOf(RepositorySummary(1, "toolkit", "sample", null, null, 2, 5, "https://github.com/sample/toolkit", null)),
                 incomplete = false,
             ),
-            repository.search("query"),
+            repository.search(SearchRequest("query")),
         )
         repeat(invalidItems.size) {
-            assertEquals(SearchOutcome.Failed(SearchFailure.InvalidResponse), repository.search("query"))
+            assertEquals(SearchOutcome.Failed(SearchFailure.InvalidResponse), repository.search(SearchRequest("query")))
         }
     }
 
@@ -149,9 +155,9 @@ class GitHubSearchRepositoryTest {
         )
         val repository = repository()
 
-        assertEquals(SearchOutcome.Failed(SearchFailure.RateLimited(retryAt)), repository.search("query"))
-        assertEquals(SearchOutcome.Failed(SearchFailure.RateLimited(now.plusSeconds(30))), repository.search("query"))
-        assertEquals(SearchOutcome.Failed(SearchFailure.RateLimited(null)), repository.search("query"))
+        assertEquals(SearchOutcome.Failed(SearchFailure.RateLimited(retryAt)), repository.search(SearchRequest("query")))
+        assertEquals(SearchOutcome.Failed(SearchFailure.RateLimited(now.plusSeconds(30))), repository.search(SearchRequest("query")))
+        assertEquals(SearchOutcome.Failed(SearchFailure.RateLimited(null)), repository.search(SearchRequest("query")))
     }
 
     @Test
@@ -161,7 +167,7 @@ class GitHubSearchRepositoryTest {
         val repository = repository()
 
         codes.forEach { code ->
-            assertEquals(SearchOutcome.Failed(SearchFailure.Http(code)), repository.search("query"))
+            assertEquals(SearchOutcome.Failed(SearchFailure.Http(code)), repository.search(SearchRequest("query")))
         }
     }
 
@@ -173,9 +179,71 @@ class GitHubSearchRepositoryTest {
 
         assertEquals(
             SearchOutcome.Failed(SearchFailure.Connectivity),
-            repository(disconnectedClient).search("query"),
+            repository(disconnectedClient).search(SearchRequest("query")),
         )
-        assertEquals(SearchOutcome.Failed(SearchFailure.Timeout), repository(slowClient).search("query"))
+        assertEquals(SearchOutcome.Failed(SearchFailure.Timeout), repository(slowClient).search(SearchRequest("query")))
+    }
+
+    @Test
+    fun usesNextLinkAndRawPageSizeToDetectMoreResults() = runBlocking {
+        val next = "<https://api.github.com/search/repositories?page=3>; rel=\"next\""
+        server.enqueue(searchPage(30, total = 100).addHeader("Link", next))
+        server.enqueue(searchPage(2, total = 100).addHeader("Link", next))
+        server.enqueue(
+            searchPage(30, total = 100)
+                .addHeader("Link", "<https://api.github.com/search/repositories?page=1>; rel=\"prev\""),
+        )
+        val repository = repository()
+
+        val full = repository.search(SearchRequest("query"), page = 2) as SearchOutcome.Found
+        assertEquals(3, full.nextPage)
+        assertEquals(1, full.repositories.size)
+        assertEquals("2", server.takeRequest(1, TimeUnit.SECONDS)?.requestUrl?.queryParameter("page"))
+        assertNull((repository.search(SearchRequest("query"), page = 2) as SearchOutcome.Found).nextPage)
+        assertNull((repository.search(SearchRequest("query"), page = 2) as SearchOutcome.Found).nextPage)
+    }
+
+    @Test
+    fun stopsAtTheGitHubSearchCapEvenWhenTheResponseAdvertisesAnotherPage() = runBlocking {
+        val next = "<https://api.github.com/search/repositories?page=35>; rel=\"next\""
+        server.enqueue(searchPage(30, total = 1_200).addHeader("Link", next))
+        val result = repository().search(SearchRequest("query"), page = 34) as SearchOutcome.Found
+
+        assertNull(result.nextPage)
+        assertEquals(true, result.limitReached)
+    }
+
+    @Test
+    fun encodesTheLanguageQualifierAndMapsExplicitSortsOnEveryPage() = runBlocking {
+        val repository = repository()
+        val cases = listOf(
+            Triple(SearchSort.Stars, "C++", "stars"),
+            Triple(SearchSort.Updated, "Jupyter Notebook", "updated"),
+        )
+        for ((sort, language, apiSort) in cases) {
+            server.enqueue(searchPage(0, total = 0))
+            val options = SearchOptions(sort, requireNotNull(SearchLanguage.parse("  $language  ")))
+            repository.search(SearchRequest("compiler & tools", options), page = 2)
+
+            val url = requireNotNull(server.takeRequest(1, TimeUnit.SECONDS)?.requestUrl)
+            assertEquals("compiler & tools language:\"$language\"", url.queryParameter("q"))
+            assertEquals(apiSort, url.queryParameter("sort"))
+            assertEquals("desc", url.queryParameter("order"))
+            assertEquals("2", url.queryParameter("page"))
+            assertEquals("30", url.queryParameter("per_page"))
+        }
+    }
+
+    private fun searchPage(size: Int, total: Int): MockResponse {
+        val items = List(size) {
+            """
+            {"id":1,"name":"toolkit","full_name":"sample/toolkit","owner":{"login":"sample"},
+             "stargazers_count":2,"forks_count":5,"html_url":"https://github.com/sample/toolkit"}
+            """.trimIndent()
+        }
+        return MockResponse().setBody(
+            """{"total_count":$total,"incomplete_results":false,"items":[${items.joinToString()}]}""",
+        )
     }
 
     private fun repository(httpClient: OkHttpClient = client) =

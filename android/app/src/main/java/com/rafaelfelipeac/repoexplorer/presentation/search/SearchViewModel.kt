@@ -5,7 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.rafaelfelipeac.repoexplorer.domain.RepositorySearch
 import com.rafaelfelipeac.repoexplorer.domain.RepositorySummary
 import com.rafaelfelipeac.repoexplorer.domain.SearchFailure
+import com.rafaelfelipeac.repoexplorer.domain.SearchLanguage
+import com.rafaelfelipeac.repoexplorer.domain.SearchOptions
 import com.rafaelfelipeac.repoexplorer.domain.SearchOutcome
+import com.rafaelfelipeac.repoexplorer.domain.SearchRequest
+import com.rafaelfelipeac.repoexplorer.domain.SearchSort
 import java.time.Clock
 import java.time.Instant
 import kotlinx.coroutines.Job
@@ -18,24 +22,44 @@ import kotlinx.coroutines.launch
 internal data class SearchUiState(
     val query: String = "",
     val queryRequired: Boolean = false,
+    val options: SearchOptions = SearchOptions(),
     val status: SearchStatus = SearchStatus.Idle,
-)
+) {
+    val draftRequest: SearchRequest
+        get() = SearchRequest(query.trim(), options)
+}
 
 internal sealed interface SearchStatus {
-    data object Idle : SearchStatus
-    data class Loading(val query: String) : SearchStatus
+    val request: SearchRequest?
+
+    data object Idle : SearchStatus {
+        override val request: SearchRequest? = null
+    }
+    data class Loading(override val request: SearchRequest) : SearchStatus
     data class Results(
-        val query: String,
+        override val request: SearchRequest,
         val repositories: List<RepositorySummary>,
         val incomplete: Boolean,
+        val pagination: SearchPagination = SearchPagination.End,
     ) : SearchStatus
-    data class Empty(val query: String, val incomplete: Boolean) : SearchStatus
-    data class Error(val query: String, val failure: SearchFailure) : SearchStatus
+    data class Empty(override val request: SearchRequest, val incomplete: Boolean) : SearchStatus
+    data class Error(override val request: SearchRequest, val failure: SearchFailure) : SearchStatus
+}
+
+internal sealed interface SearchPagination {
+    data object End : SearchPagination
+    data object LimitReached : SearchPagination
+    data object Loading : SearchPagination
+    data class Available(val page: Int) : SearchPagination
+    data class Error(val page: Int, val failure: SearchFailure) : SearchPagination
 }
 
 internal sealed interface SearchAction {
     data class EditQuery(val query: String) : SearchAction
+    data class ChangeSort(val sort: SearchSort) : SearchAction
+    data class ChangeLanguage(val language: SearchLanguage?) : SearchAction
     data object Submit : SearchAction
+    data object LoadNextPage : SearchAction
     data object Retry : SearchAction
 }
 
@@ -54,58 +78,117 @@ internal class SearchViewModel(
             is SearchAction.EditQuery -> mutableState.update {
                 it.copy(query = action.query, queryRequired = false)
             }
+            is SearchAction.ChangeSort -> updateOptions(state.value.options.copy(sort = action.sort))
+            is SearchAction.ChangeLanguage -> updateOptions(state.value.options.copy(language = action.language))
             SearchAction.Submit -> submit()
-            SearchAction.Retry -> {
-                val error = state.value.status as? SearchStatus.Error ?: return
-                if (error.failure.canRetry()) search(error.query)
+            SearchAction.LoadNextPage -> {
+                val results = state.value.status as? SearchStatus.Results ?: return
+                val next = results.pagination as? SearchPagination.Available ?: return
+                loadPage(results, next.page)
             }
+            SearchAction.Retry -> retry()
+        }
+    }
+
+    private fun retry() {
+        when (val status = state.value.status) {
+            is SearchStatus.Error -> if (status.failure.canRetry()) search(status.request)
+            is SearchStatus.Results -> {
+                val error = status.pagination as? SearchPagination.Error ?: return
+                loadPage(status, error.page)
+            }
+            else -> Unit
+        }
+    }
+
+    private fun updateOptions(options: SearchOptions) {
+        val current = state.value
+        if (options == current.options) return
+
+        val request = current.status.request
+        if (request == null) {
+            mutableState.update { it.copy(options = options) }
+        } else {
+            search(request.copy(options = options))
         }
     }
 
     private fun submit() {
-        val query = state.value.query.trim()
-        if (query.isEmpty()) {
+        val request = state.value.draftRequest
+        if (request.keyword.isEmpty()) {
             mutableState.update { it.copy(queryRequired = true) }
             return
         }
-        search(query)
+        search(request)
     }
 
-    private fun search(query: String) {
-        val retryAt = nextSearchAt
-        if (retryAt != null && clock.instant().isBefore(retryAt)) {
+    private fun search(request: SearchRequest) {
+        val retryAt = activeRateLimit()
+        if (retryAt != null) {
             mutableState.update {
-                it.copy(queryRequired = false, status = SearchStatus.Error(query, SearchFailure.RateLimited(retryAt)))
+                it.copy(
+                    queryRequired = false,
+                    options = request.options,
+                    status = SearchStatus.Error(request, SearchFailure.RateLimited(retryAt)),
+                )
             }
             return
         }
-        if (state.value.status == SearchStatus.Loading(query)) return
+        if (state.value.status == SearchStatus.Loading(request)) return
 
+        mutableState.update {
+            it.copy(queryRequired = false, options = request.options, status = SearchStatus.Loading(request))
+        }
+        requestPage(request, page = 1) { outcome ->
+            when (outcome) {
+                is SearchOutcome.Found -> if (outcome.repositories.isEmpty()) {
+                    SearchStatus.Empty(request, outcome.incomplete)
+                } else {
+                    SearchStatus.Results(request, outcome.repositories, outcome.incomplete, outcome.pagination())
+                }
+                is SearchOutcome.Failed -> SearchStatus.Error(request, outcome.reason)
+            }
+        }
+    }
+
+    private fun loadPage(results: SearchStatus.Results, page: Int) {
+        if (activeRateLimit() != null) return
+
+        mutableState.update { it.copy(status = results.copy(pagination = SearchPagination.Loading)) }
+        requestPage(results.request, page) { outcome ->
+            when (outcome) {
+                is SearchOutcome.Found -> results.copy(
+                    repositories = (results.repositories + outcome.repositories).distinctBy { it.id },
+                    incomplete = results.incomplete || outcome.incomplete,
+                    pagination = outcome.pagination(),
+                )
+                is SearchOutcome.Failed -> results.copy(pagination = SearchPagination.Error(page, outcome.reason))
+            }
+        }
+    }
+
+    private fun requestPage(request: SearchRequest, page: Int, toStatus: (SearchOutcome) -> SearchStatus) {
         nextSearchAt = null
         searchJob?.cancel()
-        mutableState.update {
-            it.copy(queryRequired = false, status = SearchStatus.Loading(query))
-        }
-
         searchJob = viewModelScope.launch {
-            val outcome = repository.search(query)
-            // Also reject late results from calls that did not cooperate with cancellation.
+            val outcome = repository.search(request, page)
+            // Reject responses from superseded requests, even if the repository ignored cancellation.
             ensureActive()
-            val status = when (outcome) {
-                is SearchOutcome.Found -> if (outcome.repositories.isEmpty()) {
-                    SearchStatus.Empty(query, outcome.incomplete)
-                } else {
-                    SearchStatus.Results(query, outcome.repositories, outcome.incomplete)
-                }
-                is SearchOutcome.Failed -> {
-                    if (outcome.reason is SearchFailure.RateLimited) {
-                        nextSearchAt = outcome.reason.retryAt ?: clock.instant().plusSeconds(60)
-                    }
-                    SearchStatus.Error(query, outcome.reason)
-                }
+            val failure = (outcome as? SearchOutcome.Failed)?.reason
+            if (failure is SearchFailure.RateLimited) {
+                nextSearchAt = failure.retryAt ?: clock.instant().plusSeconds(60)
             }
+            val status = toStatus(outcome)
             mutableState.update { it.copy(status = status) }
         }
+    }
+
+    private fun activeRateLimit(): Instant? = nextSearchAt?.takeIf { clock.instant().isBefore(it) }
+
+    private fun SearchOutcome.Found.pagination(): SearchPagination = when {
+        nextPage != null -> SearchPagination.Available(nextPage)
+        limitReached -> SearchPagination.LimitReached
+        else -> SearchPagination.End
     }
 }
 

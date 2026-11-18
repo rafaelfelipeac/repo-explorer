@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.rafaelfelipeac.repoexplorer.domain.RepositorySummary
+import com.rafaelfelipeac.repoexplorer.domain.SearchRequest
 import com.rafaelfelipeac.repoexplorer.presentation.RepoExplorerNavigation
 import com.rafaelfelipeac.repoexplorer.presentation.favorites.FavoritesContent
 import com.rafaelfelipeac.repoexplorer.presentation.favorites.FavoritesUiState
@@ -94,7 +95,7 @@ class RepositoryDetailsNavigationTest {
         openGitHub: (String) -> Boolean = { error("Unexpected external link: $it") },
     ) {
         val searchState = MutableStateFlow(
-            SearchUiState(query = "kotlin", status = SearchStatus.Results("kotlin", repositories, incomplete = false)),
+            SearchUiState(query = "kotlin", status = SearchStatus.Results(SearchRequest("kotlin"), repositories, incomplete = false)),
         )
         val favoritesState = MutableStateFlow(FavoritesUiState(content = FavoritesContent.Ready(emptyList())))
         rule.setContent {

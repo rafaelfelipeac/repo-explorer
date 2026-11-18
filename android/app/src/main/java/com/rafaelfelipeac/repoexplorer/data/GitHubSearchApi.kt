@@ -13,8 +13,7 @@ import retrofit2.http.GET
 import retrofit2.http.Headers
 import retrofit2.http.Query
 
-private const val FIRST_PAGE = 1
-private const val PAGE_SIZE = 30
+internal const val SEARCH_PAGE_SIZE = 30
 
 internal val githubJson = Json { ignoreUnknownKeys = true }
 
@@ -35,8 +34,10 @@ internal interface GitHubSearchApi {
     )
     suspend fun search(
         @Query("q") query: String,
-        @Query("per_page") pageSize: Int = PAGE_SIZE,
-        @Query("page") page: Int = FIRST_PAGE,
+        @Query("page") page: Int,
+        @Query("sort") sort: String?,
+        @Query("order") order: String?,
+        @Query("per_page") pageSize: Int = SEARCH_PAGE_SIZE,
     ): Response<SearchResponseDto>
 }
 

@@ -17,6 +17,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
@@ -33,6 +35,9 @@ import com.rafaelfelipeac.repoexplorer.presentation.RepositoryCard
 import com.rafaelfelipeac.repoexplorer.presentation.formatLocalOrNull
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import kotlinx.coroutines.flow.first
+
+private const val PREFETCH_DISTANCE = 4
 
 @Composable
 internal fun SearchScreen(
@@ -48,6 +53,23 @@ internal fun SearchScreen(
         onAction(SearchAction.Submit)
     }
     val status = state.status
+    if (status is SearchStatus.Results && status.pagination is SearchPagination.Available) {
+        val page = status.pagination.page
+        LaunchedEffect(listState, status.request, page) {
+            // The query controls and result heading are the first two list items.
+            val itemCount = status.repositories.size + 2
+            snapshotFlow {
+                val layout = listState.layoutInfo
+                val lastVisible = layout.visibleItemsInfo.lastOrNull()?.index ?: -1
+                layout.totalItemsCount == itemCount && lastVisible >= itemCount - 1 - PREFETCH_DISTANCE
+            }.first { it }
+            onAction(SearchAction.LoadNextPage)
+        }
+    }
+
+    if (status is SearchStatus.Loading) {
+        LaunchedEffect(listState, status.request) { listState.scrollToItem(0) }
+    }
 
     LazyColumn(
         modifier = modifier,
@@ -77,9 +99,10 @@ internal fun SearchScreen(
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { submit() }),
                 )
+                SearchOptionsControls(state.options, onAction)
                 Button(
                     onClick = submit,
-                    enabled = status != SearchStatus.Loading(state.query.trim()),
+                    enabled = status != SearchStatus.Loading(state.draftRequest),
                 ) {
                     Text(stringResource(R.string.search_submit))
                 }
@@ -96,7 +119,7 @@ internal fun SearchScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 3.dp)
-                    SearchMessage(stringResource(R.string.search_loading, status.query))
+                    SearchMessage(stringResource(R.string.search_loading, status.request.keyword))
                 }
             }
             is SearchStatus.Empty -> item {
@@ -105,11 +128,11 @@ internal fun SearchScreen(
                 } else {
                     R.string.search_empty
                 }
-                SearchMessage(stringResource(message, status.query))
+                SearchMessage(stringResource(message, status.request.keyword))
             }
             is SearchStatus.Error -> item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SearchMessage(stringResource(R.string.search_error_title, status.query))
+                    SearchMessage(stringResource(R.string.search_error_title, status.request.keyword))
                     Text(failureMessage(status.failure), style = MaterialTheme.typography.bodyMedium)
                     if (status.failure.canRetry()) {
                         Button(onClick = { onAction(SearchAction.Retry) }) {
@@ -121,7 +144,7 @@ internal fun SearchScreen(
             is SearchStatus.Results -> {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        SearchMessage(stringResource(R.string.search_results, status.query))
+                        SearchMessage(stringResource(R.string.search_results, status.request.keyword))
                         if (status.incomplete) {
                             Text(stringResource(R.string.search_partial_results))
                         }
@@ -129,6 +152,30 @@ internal fun SearchScreen(
                 }
                 items(status.repositories, key = { it.id }) { repository ->
                     RepositoryCard(repository, onClick = { onRepositorySelected(repository.id) })
+                }
+                when (val pagination = status.pagination) {
+                    SearchPagination.End, is SearchPagination.Available -> Unit
+                    SearchPagination.LimitReached -> item {
+                        SearchMessage(stringResource(R.string.search_page_limit))
+                    }
+                    SearchPagination.Loading -> item {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 3.dp)
+                            SearchMessage(stringResource(R.string.search_page_loading))
+                        }
+                    }
+                    is SearchPagination.Error -> item {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            SearchMessage(stringResource(R.string.search_page_error))
+                            Text(failureMessage(pagination.failure), style = MaterialTheme.typography.bodyMedium)
+                            Button(onClick = { onAction(SearchAction.Retry) }) {
+                                Text(stringResource(R.string.action_retry))
+                            }
+                        }
+                    }
                 }
             }
         }

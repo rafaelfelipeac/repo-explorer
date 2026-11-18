@@ -2,10 +2,25 @@
 <resources>
     <string name="app_name">Repo Explorer</string>
     <string name="search_query_label">Repository keyword</string>
+    <string name="search_sort_option">Sort: %1$s</string>
+    <string name="search_sort_best_match">Best match</string>
+    <string name="search_sort_stars">Most stars</string>
+    <string name="search_sort_updated">Recently updated</string>
+    <string name="search_language_option">Language: %1$s</string>
+    <string name="search_language_any">Any</string>
+    <string name="search_language_title">Filter by language</string>
+    <string name="search_language_label">Programming language</string>
+    <string name="search_language_hint">Leave blank to search all languages.</string>
+    <string name="search_language_invalid">Enter a language name without quotation marks or backslashes.</string>
+    <string name="action_apply">Apply</string>
+    <string name="action_cancel">Cancel</string>
     <string name="search_submit">Search</string>
     <string name="search_query_required">Enter a search term.</string>
     <string name="search_idle">Search public repositories on GitHub.</string>
     <string name="search_loading">Searching for “%1$s”…</string>
+    <string name="search_page_loading">Loading more repositories…</string>
+    <string name="search_page_error">Couldn’t load more repositories.</string>
+    <string name="search_page_limit">GitHub shows up to 1,000 results per search. Narrow your search to see more relevant repositories.</string>
     <string name="search_results">Results for “%1$s”</string>
     <string name="search_partial_results">GitHub returned partial results.</string>
     <string name="search_empty">No repositories found for “%1$s”.</string>

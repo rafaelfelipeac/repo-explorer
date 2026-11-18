@@ -13,15 +13,15 @@ References: [Repository search](https://docs.github.com/en/rest/search/search#se
 
 ## Search request
 
-| Parameter | Required | Planned use |
+| Parameter | Required | Use |
 | --- | --- | --- |
-| `q` | yes | Encoded keyword plus optional `language:<language>` qualifier |
+| `q` | yes | Encoded keyword plus optional `language:"<language>"` qualifier |
 | `sort` | no | `stars` or `updated`; omit for best match |
 | `order` | no | `desc` for supported explicit sorts |
 | `per_page` | no | Fixed client page size of 30 |
 | `page` | no | One-based page index |
 
-Do not concatenate untrusted text into a raw URL. Use the platform's URL/query construction APIs.
+Use the platform's URL/query construction APIs. Android quotes the language value to preserve names with spaces and validates it before constructing the qualifier. Retrofit encodes the complete query parameter.
 
 ## Response mapping
 
@@ -42,7 +42,7 @@ The top-level response fields used are `total_count`, `incomplete_results`, and 
 
 Unknown fields must be ignored. Missing or invalid required fields produce a decoding/data error rather than invented values. Nullable optional fields must be supported.
 
-Android requests page one and decodes metadata for both the cards and the Details screen from the same response. An unusable URL suppresses the external link while leaving the repository metadata available. An incomplete result is labeled even when it has no items.
+Android decodes metadata for both the cards and the Details screen from the same response. An unusable URL suppresses the external link while leaving the repository metadata available. An incomplete result is labeled even when it has no items.
 
 ## HTTP and transport behavior
 
@@ -57,7 +57,7 @@ GitHub currently documents a separate limit of 10 unauthenticated search request
 
 ## Pagination constraints
 
-GitHub repository search may cap accessible results and can report incomplete results. The UI must not promise access to every value in `total_count`. Stop loading on an empty/short page, API limit, or documented search cap, and explain limitations when they affect the user.
+GitHub repository search caps access at 1,000 results and can report incomplete results. The UI must not promise access to every value in `total_count`. Stop loading on an empty or short page, when the response has no next link, or when the search cap is reached. Android uses the `Link` header to detect another page and displays a message when the search cap prevents loading further results.
 
 ## Persistence contract
 

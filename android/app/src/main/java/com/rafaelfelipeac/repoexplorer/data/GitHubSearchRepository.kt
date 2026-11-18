@@ -4,6 +4,8 @@ import com.rafaelfelipeac.repoexplorer.domain.RepositorySearch
 import com.rafaelfelipeac.repoexplorer.domain.RepositorySummary
 import com.rafaelfelipeac.repoexplorer.domain.SearchFailure
 import com.rafaelfelipeac.repoexplorer.domain.SearchOutcome
+import com.rafaelfelipeac.repoexplorer.domain.SearchRequest
+import com.rafaelfelipeac.repoexplorer.domain.SearchSort
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.time.Clock
@@ -17,14 +19,25 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.SerializationException
 import retrofit2.Response
 
+private const val SEARCH_RESULT_LIMIT = 1_000
+private val nextLink = Regex("<[^>]+>\\s*;\\s*rel=\"next\"")
+
 internal class GitHubSearchRepository(
     private val api: GitHubSearchApi,
     private val clock: Clock = Clock.systemUTC(),
 ) : RepositorySearch {
-    override suspend fun search(query: String): SearchOutcome = try {
-        val response = api.search(query)
+    override suspend fun search(request: SearchRequest, page: Int): SearchOutcome = try {
+        val sort = when (request.options.sort) {
+            SearchSort.BestMatch -> null
+            SearchSort.Stars -> "stars"
+            SearchSort.Updated -> "updated"
+        }
+        val language = request.options.language
+        val query = if (language == null) request.keyword else "${request.keyword} language:\"${language.name}\""
+        val response = api.search(query, page, sort, order = sort?.let { "desc" })
         if (response.isSuccessful) {
-            response.body()?.toOutcome() ?: SearchOutcome.Failed(SearchFailure.InvalidResponse)
+            val hasNextLink = response.headers().values("Link").any(nextLink::containsMatchIn)
+            response.body()?.toOutcome(page, hasNextLink) ?: SearchOutcome.Failed(SearchFailure.InvalidResponse)
         } else {
             SearchOutcome.Failed(response.toFailure())
         }
@@ -42,12 +55,14 @@ internal class GitHubSearchRepository(
         SearchOutcome.Failed(SearchFailure.Unexpected)
     }
 
-    private fun SearchResponseDto.toOutcome(): SearchOutcome {
+    private fun SearchResponseDto.toOutcome(page: Int, hasNextLink: Boolean): SearchOutcome {
         if (totalCount < 0 || items.any { !it.hasValidMetadata() }) {
             return SearchOutcome.Failed(SearchFailure.InvalidResponse)
         }
 
-        val repositories = items.distinctBy { it.id }.map { item ->
+        val offset = (page - 1) * SEARCH_PAGE_SIZE
+        val pageItems = items.take((SEARCH_RESULT_LIMIT - offset).coerceAtLeast(0))
+        val repositories = pageItems.distinctBy { it.id }.map { item ->
             RepositorySummary(
                 id = item.id,
                 name = item.name,
@@ -60,7 +75,14 @@ internal class GitHubSearchRepository(
                 updatedAt = item.updatedAt?.toInstantOrNull(),
             )
         }
-        return SearchOutcome.Found(repositories, incomplete)
+        val atSearchLimit = offset + pageItems.size >= SEARCH_RESULT_LIMIT
+        val hasNextPage = !atSearchLimit && items.size >= SEARCH_PAGE_SIZE && hasNextLink
+        return SearchOutcome.Found(
+            repositories = repositories,
+            incomplete = incomplete,
+            nextPage = if (hasNextPage) page + 1 else null,
+            limitReached = atSearchLimit && totalCount > SEARCH_RESULT_LIMIT,
+        )
     }
 
     private fun RepositoryDto.hasValidMetadata(): Boolean =

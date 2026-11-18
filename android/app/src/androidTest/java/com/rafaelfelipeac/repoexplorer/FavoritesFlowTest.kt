@@ -15,6 +15,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.rafaelfelipeac.repoexplorer.data.favorites.FavoritesDatabase
 import com.rafaelfelipeac.repoexplorer.data.favorites.RoomFavoritesRepository
 import com.rafaelfelipeac.repoexplorer.domain.RepositorySummary
+import com.rafaelfelipeac.repoexplorer.domain.SearchRequest
 import com.rafaelfelipeac.repoexplorer.presentation.RepoExplorerNavigation
 import com.rafaelfelipeac.repoexplorer.presentation.favorites.FavoritesViewModel
 import com.rafaelfelipeac.repoexplorer.presentation.search.SearchStatus
@@ -47,7 +48,7 @@ class FavoritesFlowTest {
             updatedAt = null,
         )
         val searchState = MutableStateFlow(
-            SearchUiState(query = "fixture", status = SearchStatus.Results("fixture", listOf(repository), false)),
+            SearchUiState(query = "fixture", status = SearchStatus.Results(SearchRequest("fixture"), listOf(repository), false)),
         )
         try {
             rule.setContent {

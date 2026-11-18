@@ -4,7 +4,7 @@ Mobile Engineering Lab is a learning-focused monorepo containing two independent
 
 The project is designed for an experienced Android engineer learning practical iOS development. Android serves as the functional reference; iOS is built incrementally to explore Swift, SwiftUI, Swift Concurrency, and Apple-platform conventions. Shared behavior is defined in [`specs/`](specs/), but no runtime code or build system is shared.
 
-> Project status: Android supports first-page GitHub search, repository details, and offline favorites. Pagination and search controls are planned. The iOS project has yet to be initialized.
+> Project status: Android supports paginated GitHub search with sorting and language filtering, repository details, and offline favorites. The iOS project has yet to be initialized.
 
 ## Repository map
 
