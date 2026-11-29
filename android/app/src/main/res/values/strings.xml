@@ -1,6 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Application -->
     <string name="app_name">Repo Explorer</string>
+
+    <!-- Navigation -->
+    <string name="navigation_search">Search repositories</string>
+    <string name="navigation_favorites">Favorites</string>
+
+    <!-- Shared actions -->
+    <string name="action_apply">Apply</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_retry">Retry</string>
+
+    <!-- Settings -->
     <string name="settings_title">Settings</string>
     <string name="settings_theme">Theme</string>
     <string name="settings_theme_system">System default</string>
@@ -10,6 +22,8 @@
     <string name="settings_load_error">Couldn’t load settings.</string>
     <string name="settings_saving">Saving theme…</string>
     <string name="settings_save_error">Couldn’t save the theme. Try again.</string>
+
+    <!-- Search input and filters -->
     <string name="search_query_label">Repository keyword</string>
     <string name="search_sort_option">Sort: %1$s</string>
     <string name="search_sort_best_match">Best match</string>
@@ -21,10 +35,10 @@
     <string name="search_language_label">Programming language</string>
     <string name="search_language_hint">Leave blank to search all languages.</string>
     <string name="search_language_invalid">Enter a language name without quotation marks or backslashes.</string>
-    <string name="action_apply">Apply</string>
-    <string name="action_cancel">Cancel</string>
-    <string name="search_submit">Search</string>
     <string name="search_query_required">Enter a search term.</string>
+    <string name="search_submit">Search</string>
+
+    <!-- Search state and results -->
     <string name="search_idle">Search public repositories on GitHub.</string>
     <string name="search_loading">Searching for “%1$s”…</string>
     <string name="search_page_loading">Loading more repositories…</string>
@@ -34,31 +48,8 @@
     <string name="search_partial_results">GitHub returned partial results.</string>
     <string name="search_empty">No repositories found for “%1$s”.</string>
     <string name="search_partial_empty">GitHub returned an incomplete search for “%1$s”. Try searching again.</string>
-    <string name="repository_owner">Owner: %1$s</string>
-    <string name="repository_language">Language: %1$s</string>
-    <string name="repository_stars">Stars: %1$,d</string>
-    <string name="details_back">Back</string>
-    <string name="details_loading">Loading repository details…</string>
-    <string name="details_load_error">Couldn’t load repository details.</string>
-    <string name="details_not_found">This repository is unavailable or no longer public.</string>
-    <string name="details_saved_offline">Showing your saved copy. GitHub couldn’t be reached.</string>
-    <string name="details_forks">Forks: %1$,d</string>
-    <string name="details_updated">Updated: %1$s</string>
-    <string name="details_open_github">Open on GitHub</string>
-    <string name="details_link_unavailable">A valid GitHub link isn’t available for this repository.</string>
-    <string name="details_link_open_failed">Couldn’t open GitHub. You can copy the link and open it in a browser.</string>
-    <string name="action_retry">Retry</string>
-    <string name="navigation_search">Search repositories</string>
-    <string name="navigation_favorites">Favorites</string>
-    <string name="favorites_heading">Saved repositories</string>
-    <string name="favorites_empty">No favorites yet. Tap a repository’s star to save it.</string>
-    <string name="favorites_add_repository">Add %1$s to favorites</string>
-    <string name="favorites_remove_repository">Remove %1$s from favorites</string>
-    <string name="favorites_load_error_retry">Retry loading favorites</string>
-    <string name="favorites_loading">Loading favorites…</string>
-    <string name="favorites_saving">Updating favorites…</string>
-    <string name="favorites_load_error">Couldn’t load favorites.</string>
-    <string name="favorites_update_error">Couldn’t update favorites. Try again.</string>
+
+    <!-- Search errors -->
     <string name="search_error_title">Couldn’t search for “%1$s”</string>
     <string name="search_error_connection">Couldn’t connect to GitHub. Check your network connection and retry.</string>
     <string name="search_error_timeout">The request timed out. Try again.</string>
@@ -69,4 +60,32 @@
     <string name="search_error_api">GitHub didn’t accept the request.</string>
     <string name="search_error_rate_limit">GitHub’s request limit was reached. Wait at least a minute before searching again.</string>
     <string name="search_error_rate_limit_until">GitHub’s request limit was reached. Try again after %1$s.</string>
+
+    <!-- Shared repository information -->
+    <string name="repository_owner">Owner: %1$s</string>
+    <string name="repository_language">Language: %1$s</string>
+    <string name="repository_stars">Stars: %1$,d</string>
+
+    <!-- Repository details -->
+    <string name="details_back">Back</string>
+    <string name="details_loading">Loading repository details…</string>
+    <string name="details_load_error">Couldn’t load repository details.</string>
+    <string name="details_not_found">This repository is unavailable or no longer public.</string>
+    <string name="details_saved_offline">Showing your saved copy. GitHub couldn’t be reached.</string>
+    <string name="details_forks">Forks: %1$,d</string>
+    <string name="details_updated">Updated: %1$s</string>
+    <string name="details_open_github">Open on GitHub</string>
+    <string name="details_link_unavailable">A valid GitHub link isn’t available for this repository.</string>
+    <string name="details_link_open_failed">Couldn’t open GitHub. You can copy the link and open it in a browser.</string>
+
+    <!-- Favorites -->
+    <string name="favorites_heading">Saved repositories</string>
+    <string name="favorites_empty">No favorites yet. Tap a repository’s star to save it.</string>
+    <string name="favorites_add_repository">Add %1$s to favorites</string>
+    <string name="favorites_remove_repository">Remove %1$s from favorites</string>
+    <string name="favorites_load_error_retry">Retry loading favorites</string>
+    <string name="favorites_loading">Loading favorites…</string>
+    <string name="favorites_saving">Updating favorites…</string>
+    <string name="favorites_load_error">Couldn’t load favorites.</string>
+    <string name="favorites_update_error">Couldn’t update favorites. Try again.</string>
 </resources>
