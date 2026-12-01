@@ -18,6 +18,14 @@ Repo Explorer lets you search public GitHub repositories, inspect their details,
 
 The [roadmap](docs/roadmap.md) separates what is implemented from what comes next. The [shared acceptance criteria](specs/acceptance-criteria.md) define the target behavior for both apps.
 
+## Screenshots
+
+### Android
+
+| Search | Repository details | Favorites | Settings |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/android/search.png" alt="Android search results for jetpack compose" width="200"> | <img src="docs/screenshots/android/details.png" alt="Android repository details for compose-samples" width="200"> | <img src="docs/screenshots/android/favorites.png" alt="Android saved repositories in Favorites" width="200"> | <img src="docs/screenshots/android/settings.png" alt="Android theme settings with Dark selected" width="200"> |
+
 ## From Android to iOS
 
 The goal is to understand native iOS development by building and reviewing a real app. Familiar Android concepts provide a starting point; each increment explains where the platforms differ, especially around state ownership, lifecycle, concurrency, and persistence.
