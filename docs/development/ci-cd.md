@@ -12,7 +12,7 @@ The workflow runs on pushes to `main` and pull requests that change `android/**`
 
 The workflow checks Swift formatting, builds the Debug app and both test bundles, runs the shared scheme with UI-test parallelism disabled, and builds Release for the simulator. There are no external packages to restore and no signing secrets. `.xcresult` bundles, including launch/rotation screenshots, and available test logs are retained for seven days, including on test failure.
 
-It runs manually and on pushes to `main` or pull requests affecting `ios/**`, `specs/**`, relevant iOS setup/architecture/CI guides, or the iOS workflow. The additional iOS 18.3.1 runtime check is local, not part of the hosted-runner baseline. Follow the [iOS setup guide](ios-setup.md) to run the same commands locally. The first hosted workflow result can only be confirmed after these changes are pushed.
+It runs manually and on pushes to `main` or pull requests affecting `ios/**`, `specs/**`, relevant iOS setup/architecture/CI guides, or the iOS workflow. The additional iOS 18.3.1 runtime check is local, not part of the hosted-runner baseline. Follow the [iOS setup guide](ios-setup.md) to run the same commands locally. Hosted results are available in the repository's [Actions tab](https://github.com/rafaelfelipeac/repo-explorer/actions).
 
 ## Required checks
 

@@ -1,50 +1,71 @@
-# Mobile Engineering Lab
+# Repo Explorer
 
-Mobile Engineering Lab is a learning-focused monorepo containing two independent native implementations of **Repo Explorer**, an application for searching, inspecting, and bookmarking GitHub repositories.
+A native GitHub repository browser for Android and iOS, built to study iOS development from an Android developer's perspective.
 
-The project is designed for an experienced Android engineer learning practical iOS development. Android serves as the functional reference; iOS is built incrementally to explore Swift, SwiftUI, Swift Concurrency, and Apple-platform conventions. Shared behavior is defined in [`specs/`](specs/), but no runtime code or build system is shared.
+[![Android CI](https://github.com/rafaelfelipeac/repo-explorer/actions/workflows/android.yml/badge.svg)](https://github.com/rafaelfelipeac/repo-explorer/actions/workflows/android.yml)
+[![iOS CI](https://github.com/rafaelfelipeac/repo-explorer/actions/workflows/ios.yml/badge.svg)](https://github.com/rafaelfelipeac/repo-explorer/actions/workflows/ios.yml)
 
-> Project status: Android supports paginated GitHub search with sorting and language filtering, repository details, offline favorites, and theme settings. iOS has a buildable SwiftUI foundation with launch/rotation testing; product features will be added one approved increment at a time.
+The Android app provides the reviewed reference for product behavior. The iOS app is built incrementally, using the same requirements to understand Swift, SwiftUI, and Apple-platform conventions through a familiar application. Both implementations are independent: they share specifications and documentation, while each platform owns its code, dependencies, build, and tests.
 
-## Repository map
+## The app
 
-| Path | Purpose |
+Repo Explorer lets you search public GitHub repositories, inspect their details, and save favorites for offline access. The product includes pagination, sorting, language filtering, theme preferences, and explicit loading and error states. It uses the public GitHub REST API without authentication or a custom backend.
+
+| Platform | Current status |
 | --- | --- |
-| `android/` | Kotlin and Jetpack Compose app, JVM and instrumented tests, and platform notes |
-| `ios/` | Independent Swift/SwiftUI app, test targets, and platform notes |
-| `specs/` | Shared product behavior, API expectations, and acceptance criteria |
-| `docs/architecture/` | Platform-specific architectural direction |
-| `docs/decisions/` | Architecture Decision Records (ADRs) |
-| `docs/development/` | Setup, CI, and contributor-facing development guidance |
-| `.github/workflows/` | Independent Android and iOS validation workflows |
+| Android | Search, pagination, sorting, language filtering, details, offline favorites, and persisted theme settings are implemented. |
+| iOS | Foundation implemented: SwiftUI welcome screen, shared Xcode scheme, test targets, launch/rotation testing, formatting, and CI. Search is the next increment. |
 
-## Planned product
+The [roadmap](docs/roadmap.md) separates what is implemented from what comes next. The [shared acceptance criteria](specs/acceptance-criteria.md) define the target behavior for both apps.
 
-Repo Explorer will support repository search, details, paginated results, sorting and language filtering, local favorites, offline access to favorites, native navigation, and meaningful error states. It will use the public GitHub REST API without a custom backend or committed credentials.
+## From Android to iOS
 
-See the [product requirements](specs/product-requirements.md), [functional specification](specs/functional-specification.md), [API contract](specs/api-contracts.md), and [acceptance criteria](specs/acceptance-criteria.md).
+The goal is to understand native iOS development by building and reviewing a real app. Familiar Android concepts provide a starting point; each increment explains where the platforms differ, especially around state ownership, lifecycle, concurrency, and persistence.
 
-## Learning approach
+| Area | Android reference | iOS direction |
+| --- | --- | --- |
+| UI | Jetpack Compose | SwiftUI |
+| Presentation state | ViewModel, StateFlow, unidirectional data flow | Observable ViewModels, SwiftUI state ownership |
+| Concurrency | Coroutines and structured cancellation | Swift Concurrency, actor isolation, and cancellation |
+| Networking | Retrofit, OkHttp, and serialization | URLSession and Codable |
+| Persistence | Room and Preferences DataStore | SwiftData and native preferences |
+| Navigation | Navigation Compose | NavigationStack |
+| Dependency construction | Koin | Constructor injection and an app composition root |
+| Testing | JUnit, MockWebServer, and Compose UI tests | Swift Testing and XCTest UI automation |
 
-- Android implementation may be AI-driven and becomes the reviewed reference implementation.
-- iOS implementation proceeds one explicitly requested milestone at a time, with Android equivalents and native iOS concepts explained.
-- Idiomatic platform solutions take precedence over artificial symmetry.
-- Personal learning notes remain in the developer's external Obsidian vault and are never committed here.
+These are comparison points, not interchangeable APIs. iOS follows native patterns when they express the behavior more clearly. The iOS column describes the agreed direction; the status table above tracks what exists today.
 
-The phased plan is in the [project roadmap](docs/roadmap.md). AI contributors must also follow [AGENTS.md](AGENTS.md).
+Work proceeds in small increments: discuss the behavior and tradeoffs, agree on the scope, implement and test it, then review the result before continuing. Concepts are introduced alongside the feature that needs them.
 
-## Getting started
+## Run locally
 
-Build and run either platform using its setup guide. The iOS foundation uses Xcode 27.0 and targets iOS 18.0 or newer.
+```sh
+git clone https://github.com/rafaelfelipeac/repo-explorer.git
+cd repo-explorer
+```
 
-- [Android setup](docs/development/android-setup.md)
-- [iOS setup](docs/development/ios-setup.md)
-- [CI/CD](docs/development/ci-cd.md)
+**iOS:** Open `ios/RepoExplorer.xcodeproj` in Xcode 27.0, select the **RepoExplorer** scheme and **iPhone 17 (iOS 27.0)** simulator, and run. The app targets iOS 18.0 or newer. Simulator validation requires no signing credentials. See the [iOS setup guide](docs/development/ios-setup.md) for the pinned toolchain and build/test commands.
 
-## Contributing
+**Android:** Open `android/` in Android Studio. The project uses JDK 17 and Android SDK 36, with a minimum SDK of 26. See the [Android setup guide](docs/development/android-setup.md) for build, test, and run instructions.
 
-Keep changes public-safe, update the shared specifications before intentionally changing cross-platform behavior, and maintain relevant documentation with implementation changes. See [CONTRIBUTING.md](CONTRIBUTING.md).
+## Repository structure
+
+| Path | Contents |
+| --- | --- |
+| [`android/`](android/) | Native Kotlin/Compose reference app and its tests |
+| [`ios/`](ios/) | Native Swift/SwiftUI app and its test targets |
+| [`specs/`](specs/) | Shared product requirements, behavior, API expectations, and acceptance criteria |
+| [`docs/architecture/`](docs/architecture/) | Platform architecture and ownership decisions |
+| [`docs/decisions/`](docs/decisions/) | Architecture Decision Records and their tradeoffs |
+| [`docs/development/`](docs/development/) | Toolchain, setup, and CI instructions |
+| [`.github/workflows/`](.github/workflows/) | Independent Android and iOS validation workflows |
+
+## Documentation and contributions
+
+Start with the [documentation index](docs/README.md) and [roadmap](docs/roadmap.md). For implementation details, see the [Android architecture](docs/architecture/android.md), [iOS architecture](docs/architecture/ios.md), and [CI guide](docs/development/ci-cd.md).
+
+Contributions should stay small, preserve the shared product behavior, and document consequential decisions. See [CONTRIBUTING.md](CONTRIBUTING.md); coding agents also follow [AGENTS.md](AGENTS.md).
 
 ## License
 
-No license has been selected yet. Until one is added, copyright law reserves all rights; see the open decisions in the roadmap.
+A license has not been selected yet.

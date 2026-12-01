@@ -5,7 +5,7 @@
 
 ## Context
 
-Android is the reviewed Repo Explorer behavior reference. The independent iOS app is the learner's first iOS project and must expose native project, state, concurrency, and lifecycle concepts through small, discussed increments. A reproducible simulator foundation is needed before feature development.
+Android is the reviewed Repo Explorer behavior reference. The independent iOS app introduces native project structure, state ownership, concurrency, and lifecycle conventions from an Android developer's perspective. Small, discussed increments keep those decisions reviewable. A reproducible simulator foundation is needed before feature development.
 
 ## Decision
 
@@ -28,5 +28,5 @@ The project is easy to inspect in Xcode and compares naturally with Android with
 - Separate Git repositories: already rejected by ADR 0001; shared specifications and comparison stay together.
 - Framework/package per layer or feature: unnecessary compilation boundaries for the current app.
 - Project generators or a DI framework: introduce tooling before a demonstrated need.
-- Complete feature scaffolding up front: conflicts with the agreed educational increment boundaries.
+- Complete feature scaffolding up front: conflicts with the agreed incremental development process.
 - Earlier iOS support or requiring the newest OS: iOS 18.0 provides a modern learning scope without tying app installation to the current SDK version.

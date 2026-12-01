@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Repo Explorer is a compact native mobile application for discovering and saving public GitHub repositories. Its product scope is intentionally constrained so the project can focus on comparable mobile engineering decisions.
+Repo Explorer is a native application for discovering and saving public GitHub repositories, implemented independently on Android and iOS. Its focused feature set provides a concrete reference for studying native iOS development from an Android developer's perspective.
 
 ## Users and goals
 

@@ -1,6 +1,8 @@
 # Repo Explorer for iOS
 
-The native iPhone application currently contains the Increment 1 foundation: a SwiftUI welcome screen, a shared Xcode scheme, a Swift Testing unit-test target, and an XCTest launch/rotation smoke test. Search and the other product features are future, separately approved increments.
+This is the native iOS implementation of Repo Explorer, developed incrementally from an Android developer's perspective. The [Android app](../android/) provides the behavior reference; iOS follows its own native architecture and lifecycle conventions.
+
+Increment 1 is implemented and reviewed: a SwiftUI welcome screen, a shared Xcode scheme, a Swift Testing unit-test target, and an XCTest launch/rotation smoke test. Search is the next increment to discuss; the remaining product features are planned.
 
 Open `RepoExplorer.xcodeproj` in Xcode 27.0, select the **RepoExplorer** scheme and **iPhone 17 (iOS 27.0)**, and run. Simulator builds do not require a development team or signing credentials. The deployment target is iOS 18.0.
 

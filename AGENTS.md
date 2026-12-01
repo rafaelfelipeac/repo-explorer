@@ -2,7 +2,7 @@
 
 ## Project purpose
 
-This repository is a learning workspace for building Repo Explorer twice: natively on Android and natively on iOS. It helps an experienced Android engineer learn iOS through practical comparison.
+Repo Explorer is a GitHub repository browser with independent native Android and iOS applications. The project studies iOS development from an Android developer's perspective: Android provides the reviewed behavior reference, and iOS is implemented in small, discussed increments. Present the repository as an app project with clear technical comparisons and accurate platform status.
 
 ## Working principles
 
@@ -15,13 +15,13 @@ This repository is a learning workspace for building Repo Explorer twice: native
 
 ## Required rules
 
-1. **Do not automatically implement future iOS milestones.** The iOS implementation is intentionally educational. Implement only the milestone explicitly requested.
+1. **Do not automatically implement future iOS increments.** The iOS implementation is intentionally educational. Implement only the increment explicitly requested.
 2. **Android implementation may be AI-driven.** Codex may implement complete Android features when requested, provided architecture, tests, and functional requirements are respected.
 3. **Shared specifications are the source of truth.** Android and iOS must implement the same approved functional behavior.
-4. **Personal learning notes are not repository documentation.** Do not create or commit personal Obsidian notes, and do not access an external vault without explicit permission.
+4. **Personal study notes are not repository documentation.** Do not create or commit private study notes, and do not access external note collections without explicit permission.
 5. **Keep the repository public-safe.** Never include employer references, internal code, proprietary documentation, private credentials, personal data, or confidential information.
 6. **Avoid overengineering.** Do not introduce complexity solely to demonstrate architectural concepts.
-7. **Explain important iOS decisions.** When implementing iOS milestones, explain relevant native concepts, lifecycle/ownership implications, and Android equivalents.
+7. **Explain important iOS decisions.** When implementing iOS increments, explain relevant native concepts, lifecycle/ownership implications, and Android equivalents.
 8. **Keep documentation accurate.** Update repository documentation when implementation decisions change.
 
 ## Platform expectations
@@ -38,11 +38,11 @@ Use Swift, SwiftUI, Observation, Swift Concurrency, URLSession/Codable, SwiftDat
 
 ## Documentation boundary
 
-Repository documentation serves users and contributors and must be professional, reproducible, and public-safe. Personal notes serve the learner, may contain study reflections, and remain outside this repository. Never copy either layer wholesale into the other.
+Repository documentation serves users and contributors. Lead with Repo Explorer, distinguish implemented behavior from planned work, and connect iOS concepts to concrete Android examples. Keep setup reproducible and technical decisions public-safe. Private reflections and personal study notes remain outside this repository.
 
 ## Change checklist
 
-- Confirm the request authorizes the relevant platform milestone.
+- Confirm the request authorizes the relevant platform increment.
 - Review affected shared specifications and acceptance criteria.
 - Add or update tests in proportion to the behavioral risk.
 - Run the narrowest relevant validation, then the platform suite when available.

@@ -1,14 +1,15 @@
-# Contributing
+# Contributing to Repo Explorer
 
-This project favors small, reviewable changes that preserve its educational purpose.
+Repo Explorer studies native iOS development from an Android developer's perspective. Changes should preserve the app's shared behavior, keep each implementation idiomatic, and make important decisions understandable to someone coming from Android.
 
-1. Read `AGENTS.md` and the specifications relevant to the change.
-2. Discuss or document intentional cross-platform behavior changes in `specs/` first.
-3. Keep platform implementation changes inside their native project unless shared documentation also changes.
-4. Add tests for meaningful behavior and failure paths.
-5. Update public documentation and ADRs when decisions change.
-6. Run the applicable platform checks once those projects are initialized.
+1. Read the relevant [specifications](specs/) and platform architecture guide.
+2. Discuss the scope and completion criteria before implementing an iOS increment.
+3. Update shared specifications before intentionally changing cross-platform behavior.
+4. Keep platform code, dependencies, build systems, and tests independent.
+5. Add tests for meaningful behavior and failure paths.
+6. Update setup and architecture documentation, and record consequential decisions as ADRs.
+7. Run the applicable [Android](docs/development/android-setup.md) or [iOS](docs/development/ios-setup.md) checks.
 
-For Android changes, follow the [feature packaging and Compose conventions](docs/architecture/android.md#package-boundaries).
+Android changes follow the [feature packaging and Compose conventions](docs/architecture/android.md#package-boundaries). iOS changes follow the [architecture and ownership direction](docs/architecture/ios.md) and stay within the agreed increment. The [roadmap](docs/roadmap.md) describes the review process and upcoming work. Coding agents must also follow [AGENTS.md](AGENTS.md).
 
-Do not commit credentials, tokens, local environment files, derived build products, personal learning notes, or proprietary material. iOS work must stay within the explicitly requested milestone.
+Documentation should describe reproducible setup, implemented behavior, and architectural reasoning. Keep personal study notes, credentials, local environment files, generated build products, and proprietary material out of commits.

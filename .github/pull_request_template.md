@@ -6,7 +6,7 @@ Describe the change and why it is needed.
 
 - [ ] Shared specification updated if behavior changed
 - [ ] Android
-- [ ] iOS (explicit requested milestone: ___)
+- [ ] iOS (agreed increment: ___)
 - [ ] Documentation/CI only
 
 ## Validation

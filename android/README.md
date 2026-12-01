@@ -1,6 +1,8 @@
 # Repo Explorer for Android
 
-This directory contains the independent native Android project. The current build searches public GitHub repositories by keyword and loads more results as the user scrolls. It displays repository names, owners, descriptions, languages, and stars where available, with feedback for empty results, network and API errors, and rate limits.
+This is the Android reference implementation of Repo Explorer. Its behavior and tests provide concrete comparison points for the incremental iOS app; both platforms follow the same shared specifications.
+
+The current build searches public GitHub repositories by keyword and loads more results as the user scrolls. It displays repository names, owners, descriptions, languages, and stars where available, with feedback for empty results, network and API errors, and rate limits.
 
 The Search button appears between the keyword field and the filters. Sort by best match, most stars, or recently updated, and optionally enter a programming language. Search restarts at page one when you change either control. Clear the language field and apply to search all languages.
 

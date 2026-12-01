@@ -6,7 +6,7 @@ Accepted on 2026-11-18.
 
 ## Context
 
-The learning project uses Details to demonstrate the complete path from navigation through a ViewModel and repository to an HTTP request and rendered state. The learner requested that Details receive a repository ID and fetch its own metadata.
+Repository Details needs a destination-specific loading cycle and current metadata rather than depending on the fields available in a Search or Favorites list item. Passing a stable repository ID keeps navigation independent of those snapshots and supports restoring the destination after process death.
 
 ## Decision
 
@@ -24,4 +24,4 @@ GitHub's [documentation issue](https://github.com/github/docs/issues/45674) trac
 
 ## Alternatives considered
 
-Reusing list snapshots avoids an extra request but does not provide the requested Details networking exercise. GitHub's documented `GET /repos/{owner}/{repo}` endpoint requires owner and repository names or an additional identifier-resolution step.
+Reusing list snapshots avoids an extra request but couples Details to the metadata available in the originating list and bypasses its independent loading flow. GitHub's documented `GET /repos/{owner}/{repo}` endpoint requires owner and repository names or an additional identifier-resolution step.
