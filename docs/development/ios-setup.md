@@ -1,7 +1,98 @@
 # iOS Development Setup
 
-The Xcode project has not been initialized, so there are no valid schemes or build commands yet.
+## Supported baseline
 
-Milestone 1 must document and pin the supported macOS/Xcode/Swift versions, deployment target, simulator device/OS, project and scheme names, package resolution, and any command-line build/test invocations. Prefer simulator validation that requires no signing credentials.
+| Component | Version / choice |
+| --- | --- |
+| Host | macOS 26.6 or newer compatible with Xcode 27.0; locally validated on 26.7 |
+| Xcode | 27.0, build `27A266a` |
+| Swift | Bundled Swift 6.4 compiler, Swift 6 language mode |
+| Deployment target | iOS 18.0 |
+| Primary simulator | iPhone 17, iOS 27.0 |
+| Additional local compatibility check | iPhone 16, iOS 18.3.1 |
+| Project / scheme | `ios/RepoExplorer.xcodeproj` / `RepoExplorer` |
+| App identifier | `com.rafaelfelipeac.repoexplorer` |
 
-After a clean local checkout can build and test, update and enable the iOS CI template. Do not begin later iOS milestones as part of project setup unless explicitly requested.
+Apple lists Xcode compatibility in its [system requirements](https://developer.apple.com/xcode/system-requirements). The primary simulator is the reproducible CI baseline; the additional local runtime is a compatibility check, not a claim that every supported OS version has been tested.
+
+Install Xcode and the primary iOS simulator runtime through Xcode Settings. Select Xcode under Settings > Locations > Command Line Tools, or set `DEVELOPER_DIR` in the shell to that Xcode installation's `Contents/Developer` directory. Verify:
+
+```sh
+xcodebuild -version
+xcrun swift --version
+xcrun simctl list devices available
+```
+
+The project is committed directly. No project generator, CocoaPods, Carthage, or external Swift package is required. No `Package.resolved` exists because there are no external dependencies. Future packages must use Swift Package Manager and commit the app's resolution lockfile.
+
+## Run in Xcode
+
+Open `ios/RepoExplorer.xcodeproj`, select the **RepoExplorer** scheme and the **iPhone 17 (iOS 27.0)** simulator, and use Product > Run. Product > Test runs the shared scheme's test targets. The root screen follows system appearance and Dynamic Type, and supports portrait and both landscape orientations.
+
+No development team, Apple account, provisioning profile, API token, or network connection is needed for the simulator app. Physical-device signing and distribution are outside Increment 1; configure a personal team locally if physical-device work is later requested.
+
+## Command-line validation
+
+Run from the repository root. These are the same build/test actions and settings used by CI. Use a fresh result-bundle path for each run; Xcode refuses to overwrite an existing `.xcresult` bundle.
+
+```sh
+xcrun swift-format lint --strict --recursive ios/RepoExplorer ios/RepoExplorerTests ios/RepoExplorerUITests
+
+xcodebuild \
+  -project ios/RepoExplorer.xcodeproj \
+  -scheme RepoExplorer \
+  -configuration Debug \
+  -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.0' \
+  -derivedDataPath ios/DerivedData \
+  CODE_SIGNING_ALLOWED=NO \
+  build-for-testing
+
+mkdir -p ios/TestResults
+xcodebuild \
+  -project ios/RepoExplorer.xcodeproj \
+  -scheme RepoExplorer \
+  -configuration Debug \
+  -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.0' \
+  -derivedDataPath ios/DerivedData \
+  -resultBundlePath ios/TestResults/Primary.xcresult \
+  -parallel-testing-enabled NO \
+  CODE_SIGNING_ALLOWED=NO \
+  test-without-building
+
+xcodebuild \
+  -project ios/RepoExplorer.xcodeproj \
+  -scheme RepoExplorer \
+  -configuration Release \
+  -destination 'generic/platform=iOS Simulator' \
+  -derivedDataPath ios/DerivedData \
+  CODE_SIGNING_ALLOWED=NO \
+  build
+```
+
+Swift Testing is configured in `RepoExplorerTests`; no artificial unit tests are added for the static root screen. The first behavioral unit tests arrive in Increment 2. `RepoExplorerUITests` verifies the English welcome content, rotates into landscape, checks that content remains reachable, and attaches screenshots. Test discovery and zero unit tests at this stage must not be interpreted as feature coverage.
+
+To apply formatting rather than just check it:
+
+```sh
+xcrun swift-format format --in-place --recursive ios/RepoExplorer ios/RepoExplorerTests ios/RepoExplorerUITests
+```
+
+The formatter discovers `ios/.swift-format` from the source files. Its version follows the pinned Xcode installation. Swift compiler warnings are errors; the Xcode App Intents metadata tool may emit a noncompiler warning that extraction was skipped because this app has no App Intents dependency.
+
+## Appearance, text size, and compatibility checks
+
+Boot the selected simulator, then set its system configuration using its device ID from `simctl list`. Run the UI test command with a new result path to validate each configuration. For an already booted simulator:
+
+```sh
+xcrun simctl ui booted appearance dark
+xcrun simctl ui booted content_size accessibility-extra-extra-extra-large
+```
+
+Review the portrait and landscape screenshot attachments in the result bundle; the screen scrolls when text no longer fits. Restore normal simulator settings afterward:
+
+```sh
+xcrun simctl ui booted appearance light
+xcrun simctl ui booted content_size large
+```
+
+The runtime is labeled iOS 18.3 in Simulator, but Xcode reports its destination version as 18.3.1. For the additional local compatibility check, run the build and test actions with destination `platform=iOS Simulator,name=iPhone 16,OS=18.3.1`, its own result path, and the same derived-data directory. That runtime is not required on CI. Generated `DerivedData`, test reports, and user-specific Xcode workspace state are ignored by Git.

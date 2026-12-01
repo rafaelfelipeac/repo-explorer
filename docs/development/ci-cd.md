@@ -8,8 +8,12 @@ The workflow runs on pushes to `main` and pull requests that change `android/**`
 
 ## iOS
 
-`.github/workflows/ios.yml` is a manual template until the native project exists. It exits with an explanation and provides no build or test result. At iOS Milestone 1, pin Xcode and a simulator destination, verify build and test commands from a clean checkout, then add platform and shared-specification path filters. Use simulator builds without signing credentials.
+`.github/workflows/ios.yml` uses the `xcode-27` Apple Silicon runner and explicitly selects Xcode 27.0 (`27A266a`), rather than the image default. The [runner inventory](https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md) lists this installation and the iPhone 17 / iOS 27.0 simulator baseline.
+
+The workflow checks Swift formatting, builds the Debug app and both test bundles, runs the shared scheme with UI-test parallelism disabled, and builds Release for the simulator. There are no external packages to restore and no signing secrets. `.xcresult` bundles, including launch/rotation screenshots, and available test logs are retained for seven days, including on test failure.
+
+It runs manually and on pushes to `main` or pull requests affecting `ios/**`, `specs/**`, relevant iOS setup/architecture/CI guides, or the iOS workflow. The additional iOS 18.3.1 runtime check is local, not part of the hosted-runner baseline. Follow the [iOS setup guide](ios-setup.md) to run the same commands locally. The first hosted workflow result can only be confirmed after these changes are pushed.
 
 ## Required checks
 
-GitHub can leave a required check pending when path filters skip its workflow. If branch protection later requires Android CI on every pull request, change the trigger or use an always-running gate before making the check required.
+GitHub can leave a required check pending when path filters skip its workflow. If branch protection later requires a platform CI check on every pull request, change the trigger or use an always-running gate before making the check required.

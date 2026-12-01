@@ -1,0 +1,28 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Repo Explorer": {
+      "comment": "Application name and welcome heading.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repo Explorer"
+          }
+        }
+      }
+    },
+    "Discover GitHub repositories and keep your favorites close.": {
+      "comment": "Welcome description of the app’s purpose.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover GitHub repositories and keep your favorites close."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

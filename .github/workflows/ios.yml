@@ -1,20 +1,89 @@
-name: "[Template] iOS CI"
+name: iOS CI
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - 'specs/**'
+      - 'docs/architecture/ios.md'
+      - 'docs/development/ios-setup.md'
+      - 'docs/development/ci-cd.md'
+      - '.github/workflows/ios.yml'
+  pull_request:
+    paths:
+      - 'ios/**'
+      - 'specs/**'
+      - 'docs/architecture/ios.md'
+      - 'docs/development/ios-setup.md'
+      - 'docs/development/ci-cd.md'
+      - '.github/workflows/ios.yml'
 
 permissions:
   contents: read
 
+env:
+  DEVELOPER_DIR: /Applications/Xcode_27.0.app/Contents/Developer
+
 jobs:
-  not-initialized:
-    name: iOS project preflight
-    runs-on: macos-15
+  validate:
+    name: Build, format, and test
+    runs-on: xcode-27
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Explain bootstrap status
+        with:
+          persist-credentials: false
+      - name: Verify pinned toolchain
         shell: bash
         run: |
-          echo "iOS CI is a manual template because the Xcode project and shared scheme do not exist yet."
-          echo "Complete iOS Milestone 1, verify real build/test commands, then replace this job and enable path-filtered triggers."
-          exit 1
+          test -d "$DEVELOPER_DIR"
+          test "$(xcodebuild -version)" = $'Xcode 27.0\nBuild version 27A266a'
+          xcodebuild -version
+          xcrun swift --version
+      - name: Check Swift formatting
+        run: xcrun swift-format lint --strict --recursive ios/RepoExplorer ios/RepoExplorerTests ios/RepoExplorerUITests
+      - name: Build Debug app and test bundles
+        run: >-
+          xcodebuild
+          -project ios/RepoExplorer.xcodeproj
+          -scheme RepoExplorer
+          -configuration Debug
+          -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.0'
+          -derivedDataPath ios/DerivedData
+          CODE_SIGNING_ALLOWED=NO
+          build-for-testing
+      - name: Run simulator tests
+        run: |
+          mkdir -p ios/TestResults
+          xcodebuild \
+            -project ios/RepoExplorer.xcodeproj \
+            -scheme RepoExplorer \
+            -configuration Debug \
+            -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.0' \
+            -derivedDataPath ios/DerivedData \
+            -resultBundlePath ios/TestResults/Primary.xcresult \
+            -parallel-testing-enabled NO \
+            CODE_SIGNING_ALLOWED=NO \
+            test-without-building
+      - name: Build Release app
+        run: >-
+          xcodebuild
+          -project ios/RepoExplorer.xcodeproj
+          -scheme RepoExplorer
+          -configuration Release
+          -destination 'generic/platform=iOS Simulator'
+          -derivedDataPath ios/DerivedData
+          CODE_SIGNING_ALLOWED=NO
+          build
+      - name: Upload simulator test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-test-results
+          path: |
+            ios/TestResults/
+            ios/DerivedData/Logs/Test/
+          if-no-files-found: warn
+          retention-days: 7

@@ -4,9 +4,11 @@ The phases are sequential in purpose, not deadline-bound. A phase should produce
 
 ## Phase 1 — iOS fundamentals and Android equivalences
 
-Cover Swift syntax and semantics, structs/classes, optionals, protocols, extensions, enums, closures, generics, errors, ARC, SwiftUI state, UIKit fundamentals, concurrency, manual DI, networking, persistence, navigation, testing, SPM, Xcode, and CI. For each topic: concise concept, Android approach, iOS approach, important differences, a small example, and common mistakes.
+Introduce concepts alongside the working increment that needs them, rather than completing a separate language course first. The learner discusses decisions and reviews the implementation; Codex writes the code after the increment is explicitly approved. Explain the Android equivalent and the important native differences.
 
-**Exit signal:** the learner can recognize the major elements of a native iOS codebase and explain their Android analogues without needing comprehensive language mastery.
+Topics include Swift value/reference semantics, optionals, enums, protocols, ARC, SwiftUI state and ownership, actor isolation, cancellation, networking, persistence, navigation, testing, Xcode, Swift Package Manager, and CI. Small UIKit work is an optional follow-up after the core product.
+
+**Exit signal:** the learner can recognize and explain the implemented code and its ownership decisions without needing comprehensive language mastery.
 
 ## Phase 2 — Android reference application
 
@@ -16,21 +18,20 @@ The foundation is a buildable Compose launcher with lint and an emulator smoke t
 
 ## Phase 3 — Guided iOS application
 
-Proceed only by explicit milestone request:
+Proceed only by explicit increment request. Discuss intended behavior, Android references, iOS options, the recommendation, scope, and completion criteria before implementation. After validation, review the result before moving on. Tests accompany every behavioral increment.
 
-1. Xcode project setup and organization.
-2. Domain models and repository contracts.
-3. URLSession networking and Codable mapping.
-4. Manual dependency composition.
-5. Observable ViewModels and UI state.
-6. SwiftUI search and result screens.
-7. NavigationStack details flow.
-8. SwiftData favorites.
-9. Pagination, sort/filter, offline behavior, and errors.
-10. Swift Testing/XCTest and test doubles.
-11. One small UIKit screen as a focused exercise.
+| Increment | Working result | Main decisions and learning points |
+| --- | --- | --- |
+| 1. Foundation | SwiftUI launch screen, shared scheme, test targets, formatting, CI, and setup documentation | Xcode targets/schemes, startup, toolchain, and project organization; implemented before Search |
+| 2. Search with fake data | Search presents loading, results, empty, validation, and error states | Swift models/enums, observable feature state, ownership, constructor injection, and fake-based tests |
+| 3. Real GitHub search | First-page API search | URLSession/Codable, error mapping, async/await, cancellation, and superseded responses |
+| 4. Details | ID-based details, external GitHub URL, back navigation preserving search state | NavigationStack, identity, destination lifetime, and restoration |
+| 5. Complete search | Pagination, sorting, and language filtering | Request coordination, deduplication, pagination state, and page retry |
+| 6. Favorites and offline access | Saved snapshots survive restart and provide offline details fallback | SwiftData, shared source of truth, consistency, and persistence failures |
+| 7. Settings | Persisted System default, Light, and Dark appearance | Preferences, application-wide ownership, and failed reads/writes |
+| 8. Parity review | Shared acceptance criteria verified | Accessibility, lifecycle cases, remaining behavior gaps, and documentation |
 
-Each milestone explains the problem, Android equivalent, native iOS approach, decisions, implementation increment, validation, and learning points. Do not automatically start the next milestone.
+Increment 1 is authorized; later increments are not automatically authorized by its completion. Its build and UI smoke checks validate the foundation, not product feature coverage. The Swift Testing target is intentionally ready for meaningful tests in Increment 2.
 
 ## Phase 4 — comparison and consolidation
 
@@ -38,12 +39,13 @@ Validate cross-platform acceptance criteria, compare architectures without forci
 
 ## Open decisions
 
-- iOS deployment target and Xcode/Swift versions.
-- iOS project identifier and signing/team configuration.
-- Exact Android module boundaries and iOS target/package boundaries after project creation.
-- Accessibility and localization scope beyond the initial English baseline.
-- Static analysis/formatting tools and version-pinning strategy.
-- iOS CI runner, simulator device/OS, and artifact retention. Required-check policy for both platforms.
+Foundation choices are recorded in [ADR 0005](decisions/0005-ios-foundation.md). Later decisions include:
+
+- Feature-specific protocols, state models, repository behavior, and persistence schema.
+- Extracting iOS packages or targets if actual boundaries justify it.
+- Physical-device signing/team configuration and distribution.
+- Accessibility review and localization beyond English and the native scalable-text baseline.
+- Required-check policy for both platforms; runner/toolchain upgrade cadence.
 - Open-source license.
 
 Resolve decisions at the latest responsible moment and record consequential choices as ADRs.

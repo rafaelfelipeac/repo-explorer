@@ -1,11 +1,17 @@
 # Repo Explorer for iOS
 
-This directory will contain the independent native iOS learning implementation. No Xcode project or feature code exists yet.
+The native iPhone application currently contains the Increment 1 foundation: a SwiftUI welcome screen, a shared Xcode scheme, a Swift Testing unit-test target, and an XCTest launch/rotation smoke test. Search and the other product features are future, separately approved increments.
 
-## Planned stack
+Open `RepoExplorer.xcodeproj` in Xcode 27.0, select the **RepoExplorer** scheme and **iPhone 17 (iOS 27.0)**, and run. Simulator builds do not require a development team or signing credentials. The deployment target is iOS 18.0.
 
-Swift, SwiftUI, Observation, Swift Concurrency, URLSession, Codable, SwiftData, NavigationStack, manual dependency injection, Swift Package Manager, Swift Testing and/or XCTest.
+## Organization
 
-Work proceeds one explicitly requested milestone at a time. Each milestone should explain the problem, Android equivalent, native iOS approach, key decisions, a small testable increment, validation, and learning points. Do not generate later milestones preemptively.
+- `RepoExplorer/App/`: the SwiftUI entry point and root view.
+- `RepoExplorer/Resources/`: assets and English String Catalog.
+- `RepoExplorerTests/`: Swift Testing support; behavioral tests start with Search.
+- `RepoExplorerUITests/`: XCTest launch and rotation validation, with screenshot attachments.
+- `.swift-format`: four-space Swift formatting, using the pinned Xcode toolchain.
 
-Read the [iOS architecture direction](../docs/architecture/ios.md) and [roadmap](../docs/roadmap.md) before beginning. Setup instructions will be finalized when the Xcode project is initialized.
+The app has no external dependencies. Future features use Observation, Swift Concurrency, URLSession/Codable, SwiftData, NavigationStack, and constructor injection. Swift Package Manager is the dependency mechanism if a justified external dependency is added; there is currently nothing to resolve.
+
+See the [setup and validation commands](../docs/development/ios-setup.md), [architecture](../docs/architecture/ios.md), [foundation decision](../docs/decisions/0005-ios-foundation.md), and [roadmap](../docs/roadmap.md). Build output and personal Xcode state are not committed.

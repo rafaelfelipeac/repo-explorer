@@ -37,4 +37,4 @@ Authentication, private repositories, a custom backend, cross-device sync, socia
 
 - Requests are unauthenticated initially and therefore subject to GitHub's lower rate limits.
 - Favorite records are snapshots; refreshing them requires network access and is not guaranteed in the initial scope.
-- Exact minimum OS versions and accessibility/localization depth remain open until native project initialization.
+- Platform setup guides define minimum OS versions. The iOS foundation targets iOS 18.0 with native scalable text and an English baseline; broader accessibility audits and localization remain open.

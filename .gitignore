@@ -22,6 +22,8 @@ captures/
 
 # Xcode / Swift
 DerivedData/
+TestResults/
+*.xcresult/
 *.xcuserstate
 xcuserdata/
 *.xccheckout

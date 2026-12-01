@@ -4,19 +4,19 @@ Mobile Engineering Lab is a learning-focused monorepo containing two independent
 
 The project is designed for an experienced Android engineer learning practical iOS development. Android serves as the functional reference; iOS is built incrementally to explore Swift, SwiftUI, Swift Concurrency, and Apple-platform conventions. Shared behavior is defined in [`specs/`](specs/), but no runtime code or build system is shared.
 
-> Project status: Android supports paginated GitHub search with sorting and language filtering, repository details, offline favorites, and theme settings. The iOS project has yet to be initialized.
+> Project status: Android supports paginated GitHub search with sorting and language filtering, repository details, offline favorites, and theme settings. iOS has a buildable SwiftUI foundation with launch/rotation testing; product features will be added one approved increment at a time.
 
 ## Repository map
 
 | Path | Purpose |
 | --- | --- |
 | `android/` | Kotlin and Jetpack Compose app, JVM and instrumented tests, and platform notes |
-| `ios/` | Future Swift/SwiftUI application and platform notes |
+| `ios/` | Independent Swift/SwiftUI app, test targets, and platform notes |
 | `specs/` | Shared product behavior, API expectations, and acceptance criteria |
 | `docs/architecture/` | Platform-specific architectural direction |
 | `docs/decisions/` | Architecture Decision Records (ADRs) |
 | `docs/development/` | Setup, CI, and contributor-facing development guidance |
-| `.github/workflows/` | Android validation and a manual iOS workflow template |
+| `.github/workflows/` | Independent Android and iOS validation workflows |
 
 ## Planned product
 
@@ -35,7 +35,7 @@ The phased plan is in the [project roadmap](docs/roadmap.md). AI contributors mu
 
 ## Getting started
 
-Build and run the Android app using the Android setup guide. The iOS setup guide tracks requirements for the future Xcode project.
+Build and run either platform using its setup guide. The iOS foundation uses Xcode 27.0 and targets iOS 18.0 or newer.
 
 - [Android setup](docs/development/android-setup.md)
 - [iOS setup](docs/development/ios-setup.md)
