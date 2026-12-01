@@ -2,7 +2,7 @@ import XCTest
 
 final class LaunchTests: XCTestCase {
     @MainActor
-    func testWelcomeSurvivesRotation() async throws {
+    func testSearchSurvivesRotation() async throws {
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .portrait
         defer { XCUIDevice.shared.orientation = .portrait }
@@ -11,18 +11,17 @@ final class LaunchTests: XCTestCase {
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
 
-        let title = app.staticTexts["welcome.title"]
-        let description = app.staticTexts["welcome.description"]
+        let title = app.staticTexts["search.title"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
-        XCTAssertEqual(title.label, "Repo Explorer")
-        XCTAssertTrue(title.isHittable)
-        XCTAssertEqual(
-            description.label,
-            "Discover GitHub repositories and keep your favorites close."
-        )
-        XCTAssertTrue(description.isHittable)
+        XCTAssertEqual(title.label, "Search")
+        XCTAssertTrue(app.staticTexts["search.sampleData"].exists)
+        let query = app.textFields["search.query"]
+        query.tap()
+        query.typeText("swift\n")
+        XCTAssertTrue(app.staticTexts["swift-notes"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["search.results"].exists)
         let portrait = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        portrait.name = "Welcome portrait"
+        portrait.name = "Search results portrait"
         portrait.lifetime = .keepAlways
         add(portrait)
 
@@ -36,12 +35,13 @@ final class LaunchTests: XCTestCase {
         )
         await fulfillment(of: [landscape], timeout: 5)
         XCTAssertTrue(title.isHittable)
-        if !description.isHittable {
+        let repository = app.staticTexts["swift-notes"]
+        for _ in 0..<4 where !repository.isHittable {
             app.scrollViews.firstMatch.swipeUp()
         }
-        XCTAssertTrue(description.isHittable)
+        XCTAssertTrue(repository.isHittable)
         let rotated = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        rotated.name = "Welcome landscape"
+        rotated.name = "Search results landscape"
         rotated.lifetime = .keepAlways
         add(rotated)
     }

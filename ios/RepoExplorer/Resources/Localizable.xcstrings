@@ -1,28 +1,186 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "Repo Explorer": {
-      "comment": "Application name and welcome heading.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Repo Explorer"
+  "sourceLanguage" : "en",
+  "strings" : {
+    "" : {
+
+    },
+    "Couldn’t search for “%@”" : {
+      "comment" : "Error heading containing the submitted search term.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t search for “%@”"
           }
         }
       }
     },
-    "Discover GitHub repositories and keep your favorites close.": {
-      "comment": "Welcome description of the app’s purpose.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Discover GitHub repositories and keep your favorites close."
+    "Enter a search term." : {
+      "comment" : "Validation after a blank search submission.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a search term."
+          }
+        }
+      }
+    },
+    "Language: %@" : {
+      "comment" : "Repository primary programming language, when present.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language: %@"
+          }
+        }
+      }
+    },
+    "No repositories found for “%@”." : {
+      "comment" : "Empty-result message containing the submitted search term.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No repositories found for “%@”."
+          }
+        }
+      }
+    },
+    "Owner: %@" : {
+      "comment" : "Repository owner.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Owner: %@"
+          }
+        }
+      }
+    },
+    "Repo Explorer" : {
+      "comment" : "Application name and welcome heading.",
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repo Explorer"
+          }
+        }
+      }
+    },
+    "Repository keyword" : {
+      "comment" : "Label and accessible name for the search input.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repository keyword"
+          }
+        }
+      }
+    },
+    "Results for “%@”" : {
+      "comment" : "Result heading containing the submitted search term.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Results for “%@”"
+          }
+        }
+      }
+    },
+    "Retry" : {
+      "comment" : "Retries the previously submitted search.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retry"
+          }
+        }
+      }
+    },
+    "Sample repositories" : {
+      "comment" : "Makes clear that results are fictional local examples.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sample repositories"
+          }
+        }
+      }
+    },
+    "Search" : {
+      "comment" : "Search screen title, submit button, and keyboard action.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search"
+          }
+        }
+      }
+    },
+    "Search is temporarily unavailable. Try again." : {
+      "comment" : "Recoverable search failure.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search is temporarily unavailable. Try again."
+          }
+        }
+      }
+    },
+    "Search public repositories on GitHub." : {
+      "comment" : "Prompt before the first search.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search public repositories on GitHub."
+          }
+        }
+      }
+    },
+    "Searching for “%@”…" : {
+      "comment" : "Progress message containing the submitted search term.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching for “%@”…"
+          }
+        }
+      }
+    },
+    "Stars: %@" : {
+      "comment" : "Repository star count, formatted for the current locale.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stars: %@"
+          }
+        }
+      }
+    },
+    "The search couldn’t be completed. Try again." : {
+      "comment" : "Safe feedback for an unexpected search failure.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The search couldn’t be completed. Try again."
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }

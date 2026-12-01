@@ -5,7 +5,7 @@ Repo Explorer is built in small, reviewable increments. Android provides the beh
 ## Current baseline
 
 - **Android:** repository search, pagination, sorting, language filtering, ID-based details, offline favorites, and persisted theme settings are implemented.
-- **iOS:** Increment 1 is implemented and reviewed. The app has a SwiftUI welcome screen, shared scheme, test targets, launch/rotation validation, formatting, and CI configuration. Search has not started.
+- **iOS:** Increment 1 is reviewed. Increment 2 implements search with labeled sample data, query validation, observable presentation state, retry, cancellation, and unit/UI tests; its implementation is reviewed. Live GitHub search has not started.
 - **Shared behavior:** product requirements and acceptance criteria live in [`specs/`](../specs/). Platform implementations remain independent.
 
 ## iOS increments
@@ -13,15 +13,15 @@ Repo Explorer is built in small, reviewable increments. Android provides the beh
 | Increment | Status | Working result | Concepts and decisions |
 | --- | --- | --- | --- |
 | 1. Foundation | Implemented and reviewed | SwiftUI launch screen, shared scheme, test targets, formatting, CI, and setup documentation | Xcode targets/schemes, startup, toolchain, and project organization |
-| 2. Search with fake data | Next; scope to discuss | Query input, validation, loading, results, empty/error states, and retry with controlled data | Swift models/enums, observable state, ownership, constructor injection, and fake-based tests |
-| 3. Real GitHub search | Planned | First-page API search | URLSession/Codable, error mapping, async/await, cancellation, and superseded responses |
+| 2. Search with fake data | Implemented and reviewed | Query input, validation, loading, results, empty/error states, and retry with controlled data | Swift models/enums, observable state, ownership, constructor injection, and fake-based tests |
+| 3. Real GitHub search | Next; scope to discuss | First-page API search | URLSession/Codable, error mapping, async/await, cancellation, and superseded responses |
 | 4. Details | Planned | ID-based details, external GitHub URL, and back navigation preserving search state | NavigationStack, identity, destination lifetime, and restoration |
 | 5. Complete search | Planned | Pagination, sorting, and language filtering | Request coordination, deduplication, pagination state, and page retry |
 | 6. Favorites and offline access | Planned | Saved snapshots survive restart and provide offline details fallback | SwiftData, shared source of truth, cross-screen consistency, and persistence failures |
 | 7. Settings | Planned | Persisted System default, Light, and Dark appearance | Preferences, application-wide ownership, and failed reads/writes |
 | 8. Parity review | Planned | Shared acceptance criteria verified | Accessibility, lifecycle cases, remaining behavior gaps, and documentation |
 
-Tests accompany each behavioral increment. The foundation's launch/rotation test covers the app shell; meaningful Swift Testing unit tests begin with Search.
+Tests accompany each behavioral increment. Search now has deterministic Swift Testing coverage for input validation, state transitions, retry, duplicate submissions, cancellation, ownership, and superseded responses. XCTest covers the primary search flows and rotation.
 
 ## How an increment progresses
 

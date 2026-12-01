@@ -27,7 +27,7 @@ The project is committed directly. No project generator, CocoaPods, Carthage, or
 
 ## Run in Xcode
 
-Open `ios/RepoExplorer.xcodeproj`, select the **RepoExplorer** scheme and the **iPhone 17 (iOS 27.0)** simulator, and use Product > Run. Product > Test runs the shared scheme's test targets. The root screen follows system appearance and Dynamic Type, and supports portrait and both landscape orientations.
+Open `ios/RepoExplorer.xcodeproj`, select the **RepoExplorer** scheme and the **iPhone 17 (iOS 27.0)** simulator, and use Product > Run. Product > Test runs the shared scheme's test targets. Search follows system appearance and Dynamic Type, and supports portrait and both landscape orientations. Results currently come from a labeled local sample catalog; the app requires no network connection.
 
 No development team, Apple account, provisioning profile, API token, or network connection is needed for the simulator app. Physical-device signing and distribution are outside Increment 1; configure a personal team locally if physical-device work is later requested.
 
@@ -69,7 +69,9 @@ xcodebuild \
   build
 ```
 
-Swift Testing is configured in `RepoExplorerTests`; no artificial unit tests are added for the static root screen. The first behavioral unit tests arrive in Increment 2. `RepoExplorerUITests` verifies the English welcome content, rotates into landscape, checks that content remains reachable, and attaches screenshots. Test discovery and zero unit tests at this stage must not be interpreted as feature coverage.
+`RepoExplorerTests` runs Swift Testing coverage for the Search ViewModel and sample repository. A controlled fake explicitly releases requests, so loading, cancellation, and stale-response tests do not depend on timed sleeps. `RepoExplorerUITests` verifies validation, button/keyboard submission, empty results, retry with an edited draft, omitted optional metadata, and rotation with screenshot attachments.
+
+The Debug-only launch argument `--ui-test-search-retry` selects a failure-then-success repository for the recovery UI test. Normal runs use the sample catalog; Release ignores that argument. UI tests set English explicitly for localized text assertions.
 
 To apply formatting rather than just check it:
 
