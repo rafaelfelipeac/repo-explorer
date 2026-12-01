@@ -42,6 +42,5 @@ Accepted foundation choices are recorded in [ADR 0005](decisions/0005-ios-founda
 - Physical-device signing and distribution.
 - Accessibility review and localization beyond the native scalable-text and English baseline.
 - Required CI checks and toolchain upgrade cadence.
-- Repository license.
 
 Resolve decisions when their context is available and record consequential choices as ADRs. Later increments require separate agreement; completing one does not automatically start the next.

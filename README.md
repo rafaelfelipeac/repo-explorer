@@ -68,4 +68,4 @@ Contributions should stay small, preserve the shared product behavior, and docum
 
 ## License
 
-A license has not been selected yet.
+Licensed under the [MIT License](LICENSE).
