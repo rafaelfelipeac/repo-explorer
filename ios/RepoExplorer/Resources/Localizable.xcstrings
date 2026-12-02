@@ -4,6 +4,17 @@
     "" : {
 
     },
+    "Couldn’t connect to GitHub. Check your connection and try again." : {
+      "comment" : "Connectivity failure when searching GitHub.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t connect to GitHub. Check your connection and try again."
+          }
+        }
+      }
+    },
     "Couldn’t search for “%@”" : {
       "comment" : "Error heading containing the submitted search term.",
       "localizations" : {
@@ -26,6 +37,72 @@
         }
       }
     },
+    "GitHub couldn’t process this search. Check your query and try again." : {
+      "comment" : "Non-rate-limit client/API failure.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub couldn’t process this search. Check your query and try again."
+          }
+        }
+      }
+    },
+    "GitHub is temporarily unavailable. Try again." : {
+      "comment" : "GitHub server failure.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub is temporarily unavailable. Try again."
+          }
+        }
+      }
+    },
+    "GitHub returned a response we couldn’t read. Try again." : {
+      "comment" : "Invalid or undecodable search response.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub returned a response we couldn’t read. Try again."
+          }
+        }
+      }
+    },
+    "GitHub returned incomplete results. Some matches may be missing." : {
+      "comment" : "Notice accompanying a partial GitHub search response, even if empty.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub returned incomplete results. Some matches may be missing."
+          }
+        }
+      }
+    },
+    "GitHub took too long to respond. Try again." : {
+      "comment" : "Search request timeout.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub took too long to respond. Try again."
+          }
+        }
+      }
+    },
+    "GitHub’s request limit was reached. Try again after %@." : {
+      "comment" : "Rate limit; includes the localized time when another search is allowed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub’s request limit was reached. Try again after %@."
+          }
+        }
+      }
+    },
     "Language: %@" : {
       "comment" : "Repository primary programming language, when present.",
       "localizations" : {
@@ -44,6 +121,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No repositories found for “%@”."
+          }
+        }
+      }
+    },
+    "No repositories returned for “%@”." : {
+      "comment" : "Empty partial response; do not claim that no matches exist.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No repositories returned for “%@”."
           }
         }
       }
@@ -104,17 +192,6 @@
         }
       }
     },
-    "Sample repositories" : {
-      "comment" : "Makes clear that results are fictional local examples.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sample repositories"
-          }
-        }
-      }
-    },
     "Search" : {
       "comment" : "Search screen title, submit button, and keyboard action.",
       "localizations" : {
@@ -122,17 +199,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Search"
-          }
-        }
-      }
-    },
-    "Search is temporarily unavailable. Try again." : {
-      "comment" : "Recoverable search failure.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Search is temporarily unavailable. Try again."
           }
         }
       }

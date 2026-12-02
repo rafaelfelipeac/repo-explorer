@@ -8,13 +8,15 @@ final class LaunchTests: XCTestCase {
         defer { XCUIDevice.shared.orientation = .portrait }
 
         let app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchArguments = [
+            "--ui-test-search-sample", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+        ]
         app.launch()
 
         let title = app.staticTexts["search.title"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
         XCTAssertEqual(title.label, "Search")
-        XCTAssertTrue(app.staticTexts["search.sampleData"].exists)
+        XCTAssertFalse(app.staticTexts["search.sampleData"].exists)
         let query = app.textFields["search.query"]
         query.tap()
         query.typeText("swift\n")

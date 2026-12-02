@@ -7,20 +7,21 @@ struct SampleRepositorySearch: RepositorySearch {
         self.delay = delay
     }
 
-    func search(query: String) async throws -> [RepositorySummary] {
+    func search(query: String) async throws -> SearchResult {
         // A short sample-only delay makes the loading state observable in the running app.
         try await Task.sleep(for: delay)
         try Task.checkCancellation()
         let keyword = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !keyword.isEmpty else { return [] }
+        guard !keyword.isEmpty else { return SearchResult(repositories: [], incomplete: false) }
 
-        return Self.repositories.filter { repository in
+        let matches = Self.repositories.filter { repository in
             let searchable = [
                 repository.name, repository.owner, repository.description ?? "",
                 repository.language ?? "",
             ].joined(separator: " ")
             return searchable.range(of: keyword, options: .caseInsensitive) != nil
         }
+        return SearchResult(repositories: matches, incomplete: false)
     }
 
     // Fictional local examples, not snapshots of live GitHub repositories.

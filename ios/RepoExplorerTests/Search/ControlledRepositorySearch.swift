@@ -3,10 +3,10 @@
 actor ControlledRepositorySearch: RepositorySearch {
     private(set) var queries: [String] = []
     private(set) var cancelledQueries: [String] = []
-    private var pending: [Int: CheckedContinuation<[RepositorySummary], any Error>] = [:]
+    private var pending: [Int: CheckedContinuation<SearchResult, any Error>] = [:]
     private var waiters: [(count: Int, continuation: CheckedContinuation<Void, Never>)] = []
 
-    func search(query: String) async throws -> [RepositorySummary] {
+    func search(query: String) async throws -> SearchResult {
         let index = queries.count
         queries.append(query)
         defer {
@@ -29,11 +29,12 @@ actor ControlledRepositorySearch: RepositorySearch {
         }
     }
 
-    func succeed(_ index: Int, with repositories: [RepositorySummary]) {
+    func succeed(_ index: Int, with repositories: [RepositorySummary], incomplete: Bool = false) {
         guard let continuation = pending.removeValue(forKey: index) else {
             preconditionFailure("No pending search at index \(index)")
         }
-        continuation.resume(returning: repositories)
+        continuation.resume(
+            returning: SearchResult(repositories: repositories, incomplete: incomplete))
     }
 
     func fail(_ index: Int, with error: any Error) {

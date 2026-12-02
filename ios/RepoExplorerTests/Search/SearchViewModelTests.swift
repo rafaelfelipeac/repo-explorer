@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import RepoExplorer
@@ -79,9 +80,9 @@ struct SearchViewModelTests {
         model.editQuery(" swift ")
         let first = try #require(model.submit())
         await repository.waitForRequests(1)
-        await repository.fail(0, with: SearchFailure.unavailable)
+        await repository.fail(0, with: SearchFailure.connectivity)
         await first.value
-        #expect(model.state.status == .failure(query: "swift", failure: .unavailable))
+        #expect(model.state.status == .failure(query: "swift", failure: .connectivity))
 
         model.editQuery("kotlin")
         let retry = try #require(model.retry())
@@ -148,7 +149,7 @@ struct SearchViewModelTests {
         await current.value
 
         if oldRequestFails {
-            await repository.fail(0, with: SearchFailure.unavailable)
+            await repository.fail(0, with: SearchFailure.connectivity)
         } else {
             await repository.succeed(0, with: [SearchTestRepositories.swift])
         }
@@ -219,6 +220,40 @@ struct SearchViewModelTests {
         await repository.succeed(0, with: [SearchTestRepositories.swift])
         await task.value
         #expect(await repository.cancelledQueries == ["swift"])
+    }
+
+    @Test(arguments: [false, true])
+    func incompleteResponsesRemainLabeledWithOrWithoutItems(empty: Bool) async throws {
+        let repository = ControlledRepositorySearch()
+        let model = SearchViewModel(repository: repository)
+        model.editQuery("swift")
+        let task = try #require(model.submit())
+        await repository.waitForRequests(1)
+        let items = empty ? [] : [SearchTestRepositories.swift]
+        await repository.succeed(0, with: items, incomplete: true)
+        await task.value
+        #expect(
+            model.state.status
+                == (empty
+                    ? .empty(query: "swift", incomplete: true)
+                    : .results(query: "swift", repositories: items, incomplete: true)))
+    }
+
+    @Test
+    func rateLimitPreservesTheDeadlineWhenTheDraftChanges() async throws {
+        let repository = ControlledRepositorySearch()
+        let model = SearchViewModel(repository: repository)
+        model.editQuery("swift")
+        let task = try #require(model.submit())
+        await repository.waitForRequests(1)
+        let deadline = Date(timeIntervalSince1970: 1_800_000_000)
+        await repository.fail(0, with: SearchFailure.rateLimited(retryAt: deadline))
+        await task.value
+        model.editQuery("kotlin")
+        #expect(model.state.retryAllowedAt == deadline)
+        #expect(
+            model.state.status == .failure(query: "swift", failure: .rateLimited(retryAt: deadline))
+        )
     }
 
     @Test

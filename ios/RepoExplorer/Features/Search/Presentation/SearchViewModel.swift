@@ -58,13 +58,16 @@ final class SearchViewModel {
         // Do not retain the screen's model across a repository suspension.
         let task = Task { [weak self, repository] in
             do {
-                let repositories = try await repository.search(query: query)
+                let result = try await repository.search(query: query)
                 try Task.checkCancellation()
                 guard let self, self.requestID == currentRequestID else { return }
                 self.state.status =
-                    repositories.isEmpty
-                    ? .empty(query: query)
-                    : .results(query: query, repositories: repositories)
+                    result.repositories.isEmpty
+                    ? .empty(query: query, incomplete: result.incomplete)
+                    : .results(
+                        query: query, repositories: result.repositories,
+                        incomplete: result.incomplete
+                    )
                 self.searchTask = nil
             } catch {
                 guard let self, self.requestID == currentRequestID else { return }

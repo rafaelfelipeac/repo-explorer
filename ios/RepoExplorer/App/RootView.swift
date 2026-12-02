@@ -11,7 +11,10 @@ struct RootView: View {
     var body: some View {
         SearchScreen(
             state: viewModel.state,
-            onEditQuery: viewModel.editQuery,
+            query: Binding(
+                get: { viewModel.state.query },
+                set: viewModel.editQuery
+            ),
             onSubmit: { viewModel.submit() },
             onRetry: { viewModel.retry() }
         )
