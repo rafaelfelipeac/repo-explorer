@@ -80,7 +80,7 @@ struct SearchViewModelTests {
         model.editQuery(" swift ")
         let first = try #require(model.submit())
         await repository.waitForRequests(1)
-        await repository.fail(0, with: SearchFailure.connectivity)
+        await repository.fail(0, with: RepositoryFailure.connectivity)
         await first.value
         #expect(model.state.status == .failure(query: "swift", failure: .connectivity))
 
@@ -149,7 +149,7 @@ struct SearchViewModelTests {
         await current.value
 
         if oldRequestFails {
-            await repository.fail(0, with: SearchFailure.connectivity)
+            await repository.fail(0, with: RepositoryFailure.connectivity)
         } else {
             await repository.succeed(0, with: [SearchTestRepositories.swift])
         }
@@ -247,7 +247,7 @@ struct SearchViewModelTests {
         let task = try #require(model.submit())
         await repository.waitForRequests(1)
         let deadline = Date(timeIntervalSince1970: 1_800_000_000)
-        await repository.fail(0, with: SearchFailure.rateLimited(retryAt: deadline))
+        await repository.fail(0, with: RepositoryFailure.rateLimited(retryAt: deadline))
         await task.value
         model.editQuery("kotlin")
         #expect(model.state.retryAllowedAt == deadline)

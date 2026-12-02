@@ -7,8 +7,8 @@ import Testing
 struct GitHubSearchRepositoryTests {
     @Test
     func encodesTheKeywordAndSendsTheAgreedHeadersAndFirstPage() async throws {
-        let body = try SearchJSON.response()
-        let network = StubSearchNetwork { _ in .http(200, data: body) }
+        let body = try GitHubJSON.response()
+        let network = StubGitHubNetwork { _ in .http(200, data: body) }
         let repository = GitHubSearchRepository(session: network.session, baseURL: network.baseURL)
         let keyword = "C++ & Swift/こんにちは + #?"
         let result = try await repository.search(query: "  " + keyword + "\n")
@@ -34,15 +34,17 @@ struct GitHubSearchRepositoryTests {
                     repositories: [
                         RepositorySummary(
                             id: 123, name: "swift-example", owner: "example", description: nil,
-                            language: nil, stars: 42)
+                            language: nil, stars: 42, forks: 3,
+                            gitHubURL: URL(string: "https://github.com/example/swift-example"),
+                            updatedAt: nil)
                     ], incomplete: false))
     }
 
     @Test(arguments: [false, true])
     func retainsIncompleteInformationEvenWithNoItems(empty: Bool) async throws {
-        let body = try SearchJSON.response(
-            items: empty ? [] : [SearchJSON.repository], incomplete: true)
-        let network = StubSearchNetwork { _ in .http(200, data: body) }
+        let body = try GitHubJSON.response(
+            items: empty ? [] : [GitHubJSON.repository], incomplete: true)
+        let network = StubGitHubNetwork { _ in .http(200, data: body) }
         let result = try await GitHubSearchRepository(
             session: network.session, baseURL: network.baseURL
         ).search(query: "swift")
@@ -52,12 +54,12 @@ struct GitHubSearchRepositoryTests {
 
     @Test
     func toleratesAbsentOptionalFieldsAndDeduplicatesIDsInResponseOrder() async throws {
-        var item = SearchJSON.repository
+        var item = GitHubJSON.repository
         item.removeValue(forKey: "description")
         item["language"] = "   "
         item["html_url"] = "not a usable link"
-        let body = try SearchJSON.response(items: [item, item])
-        let network = StubSearchNetwork { _ in .http(200, data: body) }
+        let body = try GitHubJSON.response(items: [item, item])
+        let network = StubGitHubNetwork { _ in .http(200, data: body) }
         let result = try await GitHubSearchRepository(
             session: network.session, baseURL: network.baseURL
         ).search(query: "swift")
@@ -70,9 +72,9 @@ struct GitHubSearchRepositoryTests {
         "id", "name", "full_name", "owner", "stargazers_count", "forks_count", "html_url",
     ])
     func rejectsMissingRequiredMetadata(field: String) async throws {
-        var item = SearchJSON.repository
+        var item = GitHubJSON.repository
         item.removeValue(forKey: field)
-        let body = try SearchJSON.response(items: [item])
+        let body = try GitHubJSON.response(items: [item])
         try await expectInvalid(body)
     }
 
@@ -80,7 +82,7 @@ struct GitHubSearchRepositoryTests {
         "id", "name", "owner", "full_name", "stars", "forks", "type", "total", "json", "envelope",
     ])
     func rejectsMalformedOrInvalidData(scenario: String) async throws {
-        var item = SearchJSON.repository
+        var item = GitHubJSON.repository
         switch scenario {
         case "id": item["id"] = 0
         case "name": item["name"] = " "
@@ -97,18 +99,18 @@ struct GitHubSearchRepositoryTests {
         } else if scenario == "envelope" {
             body = Data("{\"items\":[]}".utf8)
         } else {
-            body = try SearchJSON.response(items: [item], total: scenario == "total" ? -1 : 1)
+            body = try GitHubJSON.response(items: [item], total: scenario == "total" ? -1 : 1)
         }
         try await expectInvalid(body)
     }
 
     @Test(arguments: [403, 422, 500, 503])
     func mapsHTTPFailuresWithoutExposingServerMessages(status: Int) async throws {
-        let network = StubSearchNetwork { _ in
+        let network = StubGitHubNetwork { _ in
             .http(status, data: Data("{\"message\":\"private server detail\"}".utf8))
         }
         let repository = GitHubSearchRepository(session: network.session, baseURL: network.baseURL)
-        await #expect(throws: SearchFailure.http(status: status)) {
+        await #expect(throws: RepositoryFailure.http(status: status)) {
             try await repository.search(query: "swift")
         }
     }
@@ -117,15 +119,15 @@ struct GitHubSearchRepositoryTests {
         URLError.notConnectedToInternet, .networkConnectionLost, .cannotFindHost, .timedOut,
     ])
     func mapsTransportFailures(code: URLError.Code) async {
-        let network = StubSearchNetwork { _ in .error(code) }
+        let network = StubGitHubNetwork { _ in .error(code) }
         let repository = GitHubSearchRepository(session: network.session, baseURL: network.baseURL)
-        let expected: SearchFailure = code == .timedOut ? .timeout : .connectivity
+        let expected: RepositoryFailure = code == .timedOut ? .timeout : .connectivity
         await #expect(throws: expected) { try await repository.search(query: "swift") }
     }
 
     @Test
     func cancellationStopsTheUnderlyingURLSessionRequest() async {
-        let network = StubSearchNetwork { _ in .suspended }
+        let network = StubGitHubNetwork { _ in .suspended }
         let repository = GitHubSearchRepository(session: network.session, baseURL: network.baseURL)
         let task = Task { try await repository.search(query: "swift") }
         await network.state.waitUntilStarted()
@@ -136,7 +138,7 @@ struct GitHubSearchRepositoryTests {
 
     @Test
     func transportCancellationStaysCancellation() async {
-        let network = StubSearchNetwork { _ in .error(.cancelled) }
+        let network = StubGitHubNetwork { _ in .error(.cancelled) }
         let repository = GitHubSearchRepository(session: network.session, baseURL: network.baseURL)
         await #expect(throws: CancellationError.self) {
             try await repository.search(query: "swift")
@@ -145,7 +147,7 @@ struct GitHubSearchRepositoryTests {
 
     @Test
     func blankInputMakesNoNetworkRequest() async throws {
-        let network = StubSearchNetwork { _ in .error(.badURL) }
+        let network = StubGitHubNetwork { _ in .error(.badURL) }
         let result = try await GitHubSearchRepository(
             session: network.session, baseURL: network.baseURL
         ).search(query: " \n")
@@ -154,9 +156,9 @@ struct GitHubSearchRepositoryTests {
     }
 
     private func expectInvalid(_ body: Data) async throws {
-        let network = StubSearchNetwork { _ in .http(200, data: body) }
+        let network = StubGitHubNetwork { _ in .http(200, data: body) }
         let repository = GitHubSearchRepository(session: network.session, baseURL: network.baseURL)
-        await #expect(throws: SearchFailure.invalidResponse) {
+        await #expect(throws: RepositoryFailure.invalidResponse) {
             try await repository.search(query: "swift")
         }
     }

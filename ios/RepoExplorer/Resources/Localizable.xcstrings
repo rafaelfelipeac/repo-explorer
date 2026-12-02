@@ -15,6 +15,28 @@
         }
       }
     },
+    "Couldn’t load repository" : {
+      "comment" : "Repository Details failure heading.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t load repository"
+          }
+        }
+      }
+    },
+    "Couldn’t open the GitHub link. Try again." : {
+      "comment" : "The operating system rejected the external URL opening request.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t open the GitHub link. Try again."
+          }
+        }
+      }
+    },
     "Couldn’t search for “%@”" : {
       "comment" : "Error heading containing the submitted search term.",
       "localizations" : {
@@ -22,6 +44,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn’t search for “%@”"
+          }
+        }
+      }
+    },
+    "Details" : {
+      "comment" : "Native repository Details navigation title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details"
           }
         }
       }
@@ -37,13 +70,24 @@
         }
       }
     },
-    "GitHub couldn’t process this search. Check your query and try again." : {
-      "comment" : "Non-rate-limit client/API failure.",
+    "Forks: %@" : {
+      "comment" : "Repository fork count, formatted for the current locale.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub couldn’t process this search. Check your query and try again."
+            "value" : "Forks: %@"
+          }
+        }
+      }
+    },
+    "GitHub couldn’t complete this request." : {
+      "comment" : "Non-rate-limit GitHub client/API failure.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub couldn’t complete this request."
           }
         }
       }
@@ -114,6 +158,17 @@
         }
       }
     },
+    "Loading repository…" : {
+      "comment" : "Repository Details loading message.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading repository…"
+          }
+        }
+      }
+    },
     "No repositories found for “%@”." : {
       "comment" : "Empty-result message containing the submitted search term.",
       "localizations" : {
@@ -132,6 +187,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No repositories returned for “%@”."
+          }
+        }
+      }
+    },
+    "Open on GitHub" : {
+      "comment" : "Open the validated repository URL through the operating system.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open on GitHub"
           }
         }
       }
@@ -166,6 +232,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Repository keyword"
+          }
+        }
+      }
+    },
+    "Repository not found" : {
+      "comment" : "Repository Details unavailable heading.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repository not found"
           }
         }
       }
@@ -236,13 +313,46 @@
         }
       }
     },
-    "The search couldn’t be completed. Try again." : {
-      "comment" : "Safe feedback for an unexpected search failure.",
+    "The GitHub link is unavailable." : {
+      "comment" : "Repository metadata has no usable canonical GitHub URL.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The search couldn’t be completed. Try again."
+            "value" : "The GitHub link is unavailable."
+          }
+        }
+      }
+    },
+    "The request couldn’t be completed. Try again." : {
+      "comment" : "Safe feedback for an unexpected repository request failure.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The request couldn’t be completed. Try again."
+          }
+        }
+      }
+    },
+    "This repository may have been removed or is no longer public." : {
+      "comment" : "Explanation for unavailable repository.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This repository may have been removed or is no longer public."
+          }
+        }
+      }
+    },
+    "Updated: %@" : {
+      "comment" : "Repository update date, formatted for the current locale.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updated: %@"
           }
         }
       }

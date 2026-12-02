@@ -1,7 +1,7 @@
 import Foundation
 
 enum SearchComposition {
-    static func makeRepository() -> any RepositorySearch {
+    static func makeRepository(client: GitHubClient) -> any RepositorySearch {
         #if DEBUG
             let arguments = ProcessInfo.processInfo.arguments
             if arguments.contains("--ui-test-search-retry") { return RetrySampleRepositorySearch() }
@@ -19,11 +19,7 @@ enum SearchComposition {
             }
         #endif
 
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.timeoutIntervalForRequest = 30
-        configuration.timeoutIntervalForResource = 60
-        configuration.urlCache = nil
-        return GitHubSearchRepository(session: URLSession(configuration: configuration))
+        return GitHubSearchRepository(client: client)
     }
 }
 
@@ -34,7 +30,7 @@ enum SearchComposition {
 
         func search(query: String) async throws -> SearchResult {
             attempts += 1
-            if attempts == 1 { throw SearchFailure.connectivity }
+            if attempts == 1 { throw RepositoryFailure.connectivity }
             return try await SampleRepositorySearch(delay: .zero).search(query: query)
         }
     }
@@ -55,7 +51,7 @@ enum SearchComposition {
         func search(query: String) async throws -> SearchResult {
             let deadline = retryAt ?? Date().addingTimeInterval(cooldown)
             retryAt = deadline
-            if deadline > Date() { throw SearchFailure.rateLimited(retryAt: deadline) }
+            if deadline > Date() { throw RepositoryFailure.rateLimited(retryAt: deadline) }
             return try await SampleRepositorySearch(delay: .zero).search(query: query)
         }
     }

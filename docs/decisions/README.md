@@ -11,3 +11,4 @@ Create `NNNN-short-title.md` with status, context, decision, consequences, and a
 - [ADR 0005 — iOS Foundation and Feature Ownership](0005-ios-foundation.md)
 - [ADR 0006 — iOS Search State and Sample Data](0006-ios-sample-search.md)
 - [ADR 0007 — iOS Live First-page Search](0007-ios-live-search.md)
+- [ADR 0008 — iOS Details and Navigation Ownership](0008-ios-details-and-navigation.md)

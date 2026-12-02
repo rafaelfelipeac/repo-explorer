@@ -1,6 +1,6 @@
 import Foundation
 
-enum SearchFailure: Error, Equatable, Sendable {
+enum RepositoryFailure: Error, Equatable, Sendable {
     case connectivity
     case timeout
     case invalidResponse

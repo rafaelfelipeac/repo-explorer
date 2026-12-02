@@ -1,7 +1,7 @@
 import Foundation
 
 // One host and session per test: parallel tests never share a response handler.
-final class StubSearchNetwork: Sendable {
+final class StubGitHubNetwork: Sendable {
     enum Reply: Sendable {
         case http(Int, headers: [String: String] = [:], data: Data)
         case error(URLError.Code)
@@ -17,15 +17,15 @@ final class StubSearchNetwork: Sendable {
         host = UUID().uuidString.lowercased() + ".example.test"
         baseURL = URL(string: "https://" + host)!
         state = State(reply: reply)
-        StubSearchURLProtocol.registry.insert(state, host: host)
+        StubGitHubURLProtocol.registry.insert(state, host: host)
         let configuration = URLSessionConfiguration.ephemeral
-        configuration.protocolClasses = [StubSearchURLProtocol.self]
+        configuration.protocolClasses = [StubGitHubURLProtocol.self]
         session = URLSession(configuration: configuration)
     }
 
     deinit {
         session.invalidateAndCancel()
-        StubSearchURLProtocol.registry.remove(host: host)
+        StubGitHubURLProtocol.registry.remove(host: host)
     }
 
     // Mutable fixture storage is protected by this lock.
@@ -86,17 +86,17 @@ final class StubSearchNetwork: Sendable {
     }
 }
 
-private final class StubSearchURLProtocol: URLProtocol, @unchecked Sendable {
+private final class StubGitHubURLProtocol: URLProtocol, @unchecked Sendable {
     static let registry = Registry()
 
     final class Registry: @unchecked Sendable {
         private let lock = NSLock()
-        private var states: [String: StubSearchNetwork.State] = [:]
-        func insert(_ state: StubSearchNetwork.State, host: String) {
+        private var states: [String: StubGitHubNetwork.State] = [:]
+        func insert(_ state: StubGitHubNetwork.State, host: String) {
             lock.withLock { states[host] = state }
         }
         func remove(host: String) { lock.withLock { states[host] = nil } }
-        func state(host: String) -> StubSearchNetwork.State? { lock.withLock { states[host] } }
+        func state(host: String) -> StubGitHubNetwork.State? { lock.withLock { states[host] } }
     }
 
     override class func canInit(with request: URLRequest) -> Bool { true }
@@ -130,7 +130,7 @@ private final class StubSearchURLProtocol: URLProtocol, @unchecked Sendable {
     }
 }
 
-enum SearchJSON {
+enum GitHubJSON {
     static var repository: [String: Any] {
         [
             "id": 123, "name": "swift-example", "full_name": "example/swift-example",

@@ -29,21 +29,21 @@ struct SampleRepositorySearch: RepositorySearch {
         RepositorySummary(
             id: 1, name: "swift-notes", owner: "sample-dev",
             description: "Practical Swift examples for Android developers.",
-            language: "Swift", stars: 128
+            language: "Swift", stars: 128, forks: 0, gitHubURL: nil, updatedAt: nil
         ),
         RepositorySummary(
             id: 2, name: "swiftui-catalog", owner: "sample-dev",
             description: "Small SwiftUI screens exploring state and layout.",
-            language: "Swift", stars: 256
+            language: "Swift", stars: 256, forks: 0, gitHubURL: nil, updatedAt: nil
         ),
         RepositorySummary(
             id: 3, name: "compose-patterns", owner: "sample-dev",
             description: "State and layout examples for Jetpack Compose.",
-            language: "Kotlin", stars: 96
+            language: "Kotlin", stars: 96, forks: 0, gitHubURL: nil, updatedAt: nil
         ),
         RepositorySummary(
             id: 4, name: "minimal-repository", owner: "example",
-            description: nil, language: nil, stars: 0
+            description: nil, language: nil, stars: 0, forks: 0, gitHubURL: nil, updatedAt: nil
         ),
     ]
 }

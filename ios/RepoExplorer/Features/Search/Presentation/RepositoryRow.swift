@@ -4,7 +4,7 @@ struct RepositoryRow: View {
     let repository: RepositorySummary
 
     var body: some View {
-        VStack(alignment: .leading, spacing: SearchLayout.extraSmall) {
+        VStack(alignment: .leading, spacing: AppLayout.extraSmall) {
             Text(verbatim: repository.name)
                 .font(.title3)
                 .accessibilityAddTraits(.isHeader)
@@ -20,9 +20,9 @@ struct RepositoryRow: View {
             Text("Stars: \(repository.stars.formatted())")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(SearchLayout.large)
-        .background(.quaternary, in: RoundedRectangle(cornerRadius: SearchLayout.cornerRadius))
+        .padding(AppLayout.large)
+        .background(.quaternary, in: RoundedRectangle(cornerRadius: AppLayout.cornerRadius))
         .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("repository.\(repository.id)")
+
     }
 }

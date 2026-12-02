@@ -3,11 +3,19 @@ import SwiftUI
 @main
 @MainActor
 struct RepoExplorerApp: App {
-    private let searchRepository = SearchComposition.makeRepository()
+    private let dependencies = AppComposition.makeDependencies()
 
     var body: some Scene {
         WindowGroup {
-            RootView(repository: searchRepository)
+            if let action = dependencies.openURLOverride {
+                root.environment(\.openURL, action)
+            } else {
+                root
+            }
         }
+    }
+
+    private var root: some View {
+        RootView(searchRepository: dependencies.search, detailsRepository: dependencies.details)
     }
 }

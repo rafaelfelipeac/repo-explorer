@@ -6,25 +6,13 @@ struct SearchScreen: View {
     @Binding var query: String
     let onSubmit: @MainActor @Sendable () -> Void
     let onRetry: @MainActor @Sendable () -> Void
+    let onSelectRepository: @MainActor @Sendable (Int64) -> Void
 
     @FocusState private var queryFocused: Bool
-    @State private var currentDate = Date()
-
     var body: some View {
-        content(cooldownActive: state.retryAllowedAt.map { $0 > currentDate } ?? false)
-            .task(id: state.retryAllowedAt) {
-                currentDate = Date()
-                guard let deadline = state.retryAllowedAt else { return }
-                do {
-                    // One wake-up at the deadline; repeat only if the wall clock moved back.
-                    while deadline > Date() {
-                        try await Task.sleep(for: .seconds(max(0, deadline.timeIntervalSinceNow)))
-                    }
-                    currentDate = Date()
-                } catch {
-                    // SwiftUI cancels this task when its ID changes or the screen disappears.
-                }
-            }
+        RetryCooldown(retryAt: state.retryAllowedAt) { cooldownActive in
+            content(cooldownActive: cooldownActive)
+        }
     }
 
     private func content(cooldownActive: Bool) -> some View {
@@ -33,19 +21,20 @@ struct SearchScreen: View {
                 .font(.title2.bold())
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("search.title")
-                .padding(.horizontal, SearchLayout.screenPadding)
-                .padding(.vertical, SearchLayout.medium)
+                .padding(.horizontal, AppLayout.screenPadding)
+                .padding(.vertical, AppLayout.medium)
 
             ScrollViewReader { proxy in
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: SearchLayout.large) {
+                    LazyVStack(alignment: .leading, spacing: AppLayout.large) {
                         controls(cooldownActive: cooldownActive).id("search.controls")
                         searchContent(cooldownActive: cooldownActive)
                     }
-                    .padding(SearchLayout.screenPadding)
+                    .padding(AppLayout.screenPadding)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .scrollDismissesKeyboard(.interactively)
+                .accessibilityIdentifier("search.scroll")
                 .onChange(of: state.status) { _, status in
                     if case .loading = status {
                         proxy.scrollTo("search.controls", anchor: .top)
@@ -56,15 +45,15 @@ struct SearchScreen: View {
     }
 
     private func controls(cooldownActive: Bool) -> some View {
-        VStack(alignment: .leading, spacing: SearchLayout.medium) {
-            VStack(alignment: .leading, spacing: SearchLayout.extraSmall) {
+        VStack(alignment: .leading, spacing: AppLayout.medium) {
+            VStack(alignment: .leading, spacing: AppLayout.extraSmall) {
                 Text("Repository keyword")
                     .font(.subheadline)
                 TextField("", text: $query)
                     .textFieldStyle(.plain)
-                    .padding(SearchLayout.medium)
+                    .padding(AppLayout.medium)
                     .overlay {
-                        RoundedRectangle(cornerRadius: SearchLayout.small)
+                        RoundedRectangle(cornerRadius: AppLayout.small)
                             .strokeBorder(state.queryRequired ? Color.red : Color.secondary)
                     }
                     .textInputAutocapitalization(.never)
@@ -96,16 +85,23 @@ struct SearchScreen: View {
         case .idle:
             statusText("Search public repositories on GitHub.", identifier: "search.idle")
         case .loading(let query):
-            HStack(spacing: SearchLayout.medium) {
+            HStack(spacing: AppLayout.medium) {
                 ProgressView()
-                    .frame(width: SearchLayout.progressSize, height: SearchLayout.progressSize)
+                    .frame(width: AppLayout.progressSize, height: AppLayout.progressSize)
                 statusText("Searching for “\(query)”…", identifier: "search.loading")
             }
         case .results(let query, let repositories, let incomplete):
             statusText("Results for “\(query)”", identifier: "search.results")
             if incomplete { incompleteNotice }
             ForEach(repositories) { repository in
-                RepositoryRow(repository: repository)
+                Button {
+                    queryFocused = false
+                    onSelectRepository(repository.id)
+                } label: {
+                    RepositoryRow(repository: repository)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("repository.\(repository.id)")
             }
         case .empty(let query, let incomplete):
             if incomplete {
@@ -115,9 +111,9 @@ struct SearchScreen: View {
                 statusText("No repositories found for “\(query)”.", identifier: "search.empty")
             }
         case .failure(let query, let failure):
-            VStack(alignment: .leading, spacing: SearchLayout.small) {
+            VStack(alignment: .leading, spacing: AppLayout.small) {
                 statusText("Couldn’t search for “\(query)”", identifier: "search.error")
-                failureMessage(failure)
+                RepositoryFailureMessage(failure: failure)
                 Button("Retry") {
                     queryFocused = false
                     onRetry()
@@ -133,30 +129,6 @@ struct SearchScreen: View {
         Text("GitHub returned incomplete results. Some matches may be missing.")
             .font(.subheadline)
             .accessibilityIdentifier("search.incomplete")
-    }
-
-    @ViewBuilder
-    private func failureMessage(_ failure: SearchFailure) -> some View {
-        switch failure {
-        case .connectivity:
-            Text("Couldn’t connect to GitHub. Check your connection and try again.")
-        case .timeout:
-            Text("GitHub took too long to respond. Try again.")
-        case .invalidResponse:
-            Text("GitHub returned a response we couldn’t read. Try again.")
-        case .http(let status):
-            if status >= 500 {
-                Text("GitHub is temporarily unavailable. Try again.")
-            } else {
-                Text("GitHub couldn’t process this search. Check your query and try again.")
-            }
-        case .rateLimited(let retryAt):
-            Text(
-                "GitHub’s request limit was reached. Try again after \(retryAt.formatted(date: .omitted, time: .standard))."
-            )
-        case .unexpected:
-            Text("The search couldn’t be completed. Try again.")
-        }
     }
 
     private func statusText(_ key: LocalizedStringKey, identifier: String) -> some View {
@@ -175,7 +147,9 @@ struct SearchScreen: View {
 }
 
 #Preview("Initial") {
-    SearchScreen(state: SearchUiState(), query: .constant(""), onSubmit: {}, onRetry: {})
+    SearchScreen(
+        state: SearchUiState(), query: .constant(""), onSubmit: {}, onRetry: {},
+        onSelectRepository: { _ in })
 }
 
 #Preview("Results") {
@@ -184,7 +158,7 @@ struct SearchScreen: View {
             query: "swift",
             status: .results(query: "swift", repositories: SampleRepositorySearch.repositories)
         ),
-        query: .constant("swift"), onSubmit: {}, onRetry: {}
+        query: .constant("swift"), onSubmit: {}, onRetry: {}, onSelectRepository: { _ in }
     )
 }
 
@@ -192,6 +166,6 @@ struct SearchScreen: View {
     SearchScreen(
         state: SearchUiState(
             query: "swift", status: .failure(query: "swift", failure: .connectivity)),
-        query: .constant("swift"), onSubmit: {}, onRetry: {}
+        query: .constant("swift"), onSubmit: {}, onRetry: {}, onSelectRepository: { _ in }
     )
 }

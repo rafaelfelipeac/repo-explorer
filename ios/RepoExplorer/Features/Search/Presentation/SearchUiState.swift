@@ -24,5 +24,5 @@ enum SearchStatus: Equatable {
     case loading(query: String)
     case results(query: String, repositories: [RepositorySummary], incomplete: Bool = false)
     case empty(query: String, incomplete: Bool = false)
-    case failure(query: String, failure: SearchFailure)
+    case failure(query: String, failure: RepositoryFailure)
 }

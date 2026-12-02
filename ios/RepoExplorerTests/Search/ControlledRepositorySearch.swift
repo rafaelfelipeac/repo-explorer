@@ -48,10 +48,10 @@ actor ControlledRepositorySearch: RepositorySearch {
 enum SearchTestRepositories {
     static let swift = RepositorySummary(
         id: 100, name: "swift-example", owner: "swift-owner", description: nil,
-        language: "Swift", stars: 12
+        language: "Swift", stars: 12, forks: 0, gitHubURL: nil, updatedAt: nil
     )
     static let kotlin = RepositorySummary(
         id: 200, name: "kotlin-example", owner: "kotlin-owner", description: "A repository.",
-        language: "Kotlin", stars: 24
+        language: "Kotlin", stars: 24, forks: 0, gitHubURL: nil, updatedAt: nil
     )
 }

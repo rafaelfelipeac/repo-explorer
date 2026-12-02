@@ -1,7 +1,7 @@
 import Foundation
 
-enum GitHubSearchHTTPFailure {
-    static func map(_ response: HTTPURLResponse, data: Data, now: Date) -> SearchFailure {
+enum GitHubHTTPFailure {
+    static func map(_ response: HTTPURLResponse, data: Data, now: Date) -> RepositoryFailure {
         let status = response.statusCode
         let retryAfter = response.value(forHTTPHeaderField: "Retry-After")
         let primaryLimit = response.value(forHTTPHeaderField: "X-RateLimit-Remaining") == "0"
@@ -26,6 +26,27 @@ enum GitHubSearchHTTPFailure {
                 $0.timeIntervalSince1970.isFinite && $0 > now && $0 <= .distantFuture
             }.max() ?? now.addingTimeInterval(60)
         return .rateLimited(retryAt: deadline)
+    }
+
+    static func transport(_ error: any Error) throws -> RepositoryFailure {
+        if Task.isCancelled || error is CancellationError
+            || (error as? URLError)?.code == .cancelled
+        {
+            throw CancellationError()
+        }
+        if let failure = error as? RepositoryFailure { return failure }
+        if error is DecodingError { return .invalidResponse }
+        if let error = error as? URLError {
+            switch error.code {
+            case .timedOut: return .timeout
+            case .notConnectedToInternet, .networkConnectionLost, .cannotFindHost,
+                .cannotConnectToHost, .dnsLookupFailed, .internationalRoamingOff,
+                .dataNotAllowed, .callIsActive:
+                return .connectivity
+            default: return .unexpected
+            }
+        }
+        return .unexpected
     }
 
     private static func retryDate(_ value: String, now: Date) -> Date? {

@@ -76,7 +76,7 @@ final class SearchViewModel {
                     self.state.status = .idle
                 } else {
                     self.state.status = .failure(
-                        query: query, failure: (error as? SearchFailure) ?? .unexpected
+                        query: query, failure: (error as? RepositoryFailure) ?? .unexpected
                     )
                 }
             }
