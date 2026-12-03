@@ -8,6 +8,7 @@ struct GitHubRepositoryDetailsTests {
     @Test
     func requestsOnlyTheIDAndMapsSharedMetadata() async throws {
         var item = GitHubJSON.repository
+
         item["updated_at"] = "2027-01-15T08:00:00Z"
         item["description"] = "Repository metadata."
         item["language"] = "Swift"
@@ -15,7 +16,9 @@ struct GitHubRepositoryDetailsTests {
         let network = StubGitHubNetwork { _ in .http(200, data: data) }
         let repository = GitHubRepositoryDetails(
             client: GitHubClient(session: network.session, baseURL: network.baseURL))
+
         let result = try await repository.load(repositoryID: 123)
+
         #expect(result == DetailsFixtures.item)
         let request = try #require(network.state.requests.first)
         #expect(request.url?.path == "/repositories/123")
@@ -36,12 +39,14 @@ struct GitHubRepositoryDetailsTests {
         case "urlMissing": item.removeValue(forKey: "html_url")
         default: break
         }
+
         let data =
             scenario == "malformed"
             ? Data("broken".utf8) : try JSONSerialization.data(withJSONObject: item)
         let network = StubGitHubNetwork { _ in .http(200, data: data) }
         let repository = GitHubRepositoryDetails(
             client: GitHubClient(session: network.session, baseURL: network.baseURL))
+
         await #expect(throws: RepositoryFailure.invalidResponse) {
             try await repository.load(repositoryID: 123)
         }
@@ -50,6 +55,7 @@ struct GitHubRepositoryDetailsTests {
     @Test(arguments: ["absent", "null", "invalid", "wrongType", "fractional"])
     func toleratesOptionalDateAndUnusableLinks(scenario: String) async throws {
         var item = GitHubJSON.repository
+
         item["html_url"] = "https://malicious.example/example/swift-example"
         switch scenario {
         case "null": item["updated_at"] = NSNull()
@@ -58,11 +64,14 @@ struct GitHubRepositoryDetailsTests {
         case "fractional": item["updated_at"] = "2027-01-15T08:00:00.000Z"
         default: break
         }
+
         let data = try JSONSerialization.data(withJSONObject: item)
         let network = StubGitHubNetwork { _ in .http(200, data: data) }
+
         let result = try await GitHubRepositoryDetails(
             client: GitHubClient(session: network.session, baseURL: network.baseURL)
         ).load(repositoryID: 123)
+
         #expect(result.gitHubURL == nil)
         #expect(
             result.updatedAt == (scenario == "fractional" ? DetailsFixtures.item.updatedAt : nil))
@@ -74,6 +83,7 @@ struct GitHubRepositoryDetailsTests {
         let network = StubGitHubNetwork { _ in .http(status, data: Data()) }
         let repository = GitHubRepositoryDetails(
             client: GitHubClient(session: network.session, baseURL: network.baseURL))
+
         await #expect(throws: RepositoryFailure.http(status: status)) {
             try await repository.load(repositoryID: 123)
         }
@@ -84,9 +94,11 @@ struct GitHubRepositoryDetailsTests {
         let network = StubGitHubNetwork { _ in .error(.badURL) }
         let repository = GitHubRepositoryDetails(
             client: GitHubClient(session: network.session, baseURL: network.baseURL))
+
         await #expect(throws: RepositoryFailure.http(status: 404)) {
             try await repository.load(repositoryID: id)
         }
+
         #expect(network.state.requests.isEmpty)
     }
 
@@ -95,9 +107,11 @@ struct GitHubRepositoryDetailsTests {
         let network = StubGitHubNetwork { _ in .suspended }
         let repository = GitHubRepositoryDetails(
             client: GitHubClient(session: network.session, baseURL: network.baseURL))
+
         let task = Task { try await repository.load(repositoryID: 123) }
         await network.state.waitUntilStarted()
         task.cancel()
+
         await #expect(throws: CancellationError.self) { try await task.value }
         await network.state.waitUntilStopped()
     }
@@ -118,8 +132,10 @@ struct GitHubRepositoryDetailsTests {
                             "X-RateLimit-Reset": "1800000060",
                         ], data: Data())
             }
+
             return .http(200, data: data)
         }
+
         let client = GitHubClient(
             session: network.session, baseURL: network.baseURL,
             now: { Date(timeIntervalSince1970: 1_800_000_000) })
@@ -127,6 +143,7 @@ struct GitHubRepositoryDetailsTests {
         let details = GitHubRepositoryDetails(client: client)
         let failure = RepositoryFailure.rateLimited(
             retryAt: Date(timeIntervalSince1970: 1_800_000_060))
+
         await #expect(throws: failure) { try await search.search(query: "swift") }
         if secondary {
             await #expect(throws: failure) { try await details.load(repositoryID: 123) }

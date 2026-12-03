@@ -12,3 +12,4 @@ Create `NNNN-short-title.md` with status, context, decision, consequences, and a
 - [ADR 0006 — iOS Search State and Sample Data](0006-ios-sample-search.md)
 - [ADR 0007 — iOS Live First-page Search](0007-ios-live-search.md)
 - [ADR 0008 — iOS Details and Navigation Ownership](0008-ios-details-and-navigation.md)
+- [ADR 0009 — iOS Complete Search](0009-ios-complete-search.md)

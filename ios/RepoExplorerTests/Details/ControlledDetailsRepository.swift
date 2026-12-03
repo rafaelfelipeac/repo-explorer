@@ -22,6 +22,7 @@ actor ControlledDetailsRepository: RepositoryDetailsLoading {
 
     func waitForRequests(_ count: Int) async {
         guard requests.count < count else { return }
+
         await withCheckedContinuation { waiters.append((count, $0)) }
     }
 

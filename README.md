@@ -14,7 +14,7 @@ Repo Explorer lets you search public GitHub repositories, inspect their details,
 | Platform | Current status |
 | --- | --- |
 | Android | Search, pagination, sorting, language filtering, details, offline favorites, and persisted theme settings are implemented. |
-| iOS | Live first-page GitHub search, ID-based Details, validated external links, preserved search navigation state, distinct failures, rate-limit cooldown, and behavior/network/UI tests. Pagination, sorting, and filtering are next. |
+| iOS | Live GitHub search with pagination, sorting, language filtering, page retry, ID-based Details, validated external links, preserved search navigation state, and behavior/network/UI tests. Favorites and offline access are next. |
 
 The [roadmap](docs/roadmap.md) separates what is implemented from what comes next. The [shared acceptance criteria](specs/acceptance-criteria.md) define the target behavior for both apps.
 

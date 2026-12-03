@@ -7,20 +7,39 @@ struct SampleRepositorySearch: RepositorySearch {
         self.delay = delay
     }
 
-    func search(query: String) async throws -> SearchResult {
+    func search(request: SearchRequest, page: Int) async throws -> SearchResult {
         // A short sample-only delay makes the loading state observable in the running app.
         try await Task.sleep(for: delay)
         try Task.checkCancellation()
-        let keyword = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !keyword.isEmpty else { return SearchResult(repositories: [], incomplete: false) }
 
-        let matches = Self.repositories.filter { repository in
+        let keyword = request.keyword
+
+        guard page == 1, !keyword.isEmpty else {
+            return SearchResult(repositories: [], incomplete: false)
+        }
+
+        var matches = Self.repositories.filter { repository in
             let searchable = [
                 repository.name, repository.owner, repository.description ?? "",
                 repository.language ?? "",
             ].joined(separator: " ")
+
             return searchable.range(of: keyword, options: .caseInsensitive) != nil
         }
+
+        if let language = request.options.language {
+            matches = matches.filter {
+                $0.language?.caseInsensitiveCompare(language.name) == .orderedSame
+            }
+        }
+
+        switch request.options.sort {
+        case .bestMatch: break
+        case .stars: matches.sort { $0.stars == $1.stars ? $0.id < $1.id : $0.stars > $1.stars }
+        case .updated:
+            matches.sort { ($0.updatedAt ?? .distantPast) > ($1.updatedAt ?? .distantPast) }
+        }
+
         return SearchResult(repositories: matches, incomplete: false)
     }
 

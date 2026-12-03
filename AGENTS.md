@@ -36,6 +36,8 @@ Inside `:app`, group Android code and tests by feature, keep UI state and action
 
 Use Swift, SwiftUI, Observation, Swift Concurrency, URLSession/Codable, SwiftData, NavigationStack, and manual constructor injection unless an approved ADR changes the direction. Respect actor isolation, cancellation, ARC, and value semantics. Do not mirror Android abstractions when Apple-native patterns are clearer.
 
+Use blank lines to separate logical steps in Swift methods, closures, and tests: validation, cancellation, state updates, request work, and result handling. Keep related assignments, simple model fields, and SwiftUI modifier chains together. Favor readable groups over dense sequences or a blank line after every statement.
+
 ## Documentation boundary
 
 Repository documentation serves users and contributors. Lead with Repo Explorer, distinguish implemented behavior from planned work, and connect iOS concepts to concrete Android examples. Keep setup reproducible and technical decisions public-safe. Private reflections and personal study notes remain outside this repository.

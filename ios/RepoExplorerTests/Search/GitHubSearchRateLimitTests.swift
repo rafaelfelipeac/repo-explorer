@@ -34,7 +34,9 @@ struct GitHubSearchRateLimitTests {
         case "infinity": headers["Retry-After"] = "inf"
         default: break
         }
+
         let data = try JSONSerialization.data(withJSONObject: ["message": message])
+
         let response = try #require(
             HTTPURLResponse(
                 url: URL(string: "https://api.github.com/search/repositories")!,
@@ -65,17 +67,22 @@ struct GitHubSearchRateLimitTests {
             if request.url?.query?.contains("first") == true {
                 return .http(429, headers: ["Retry-After": "90"], data: Data())
             }
+
             return .http(200, data: body)
         }
+
         let repository = GitHubSearchRepository(
             session: network.session, baseURL: network.baseURL, now: { clock.date }
         )
         let failure = RepositoryFailure.rateLimited(retryAt: now.addingTimeInterval(90))
+
         await #expect(throws: failure) { try await repository.search(query: "first") }
         await #expect(throws: failure) { try await repository.search(query: "different") }
         #expect(network.state.requests.count == 1)
+
         clock.advance(90)
         let result = try await repository.search(query: "different")
+
         #expect(result.repositories.count == 1)
         #expect(network.state.requests.count == 2)
     }

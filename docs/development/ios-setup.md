@@ -75,6 +75,8 @@ UI tests use Debug-only launch arguments: `--ui-test-search-sample` for the cata
 
 Details scenarios use `--ui-test-details=retry`, `notFound`, `slow`, `rateLimit`, `invalidURL`, `openURLFailure`, or `many`, alongside `--ui-test-search-sample`. The `many` fixture returns 30 rows and would erase them on a second search, detecting accidental refetch on Back. The rejected-opening scenario injects a discarded OpenURLAction, exercising error feedback without launching another app. Release excludes these scenario branches.
 
+Pagination scenarios use `--ui-test-search-pages=normal`, `retry`, `rate`, or `limit`, alongside the sample flag. They use small, overlapping fixture pages to exercise scrolling without a long test; real HTTP pages remain 30 items. Tests cover page retry with retained rows, deduplication, loaded-page preservation on Back, options applied to the submitted keyword with an edited draft, language validation/cancel/clear, pre-search sort selection, cooldown, and cap feedback. These fixtures and their Details implementation are Debug-only.
+
 To apply formatting rather than just check it:
 
 ```sh

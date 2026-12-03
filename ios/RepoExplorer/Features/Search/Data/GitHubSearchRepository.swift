@@ -12,20 +12,46 @@ actor GitHubSearchRepository: RepositorySearch {
         client = GitHubClient(session: session, baseURL: baseURL, now: now)
     }
 
-    func search(query: String) async throws -> SearchResult {
+    func search(request: SearchRequest, page: Int) async throws -> SearchResult {
         try Task.checkCancellation()
-        let keyword = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !keyword.isEmpty else { return SearchResult(repositories: [], incomplete: false) }
+
+        guard (1...GitHubPagination.lastPage).contains(page) else {
+            throw RepositoryFailure.invalidResponse
+        }
+
+        guard !request.keyword.isEmpty else {
+            return SearchResult(repositories: [], incomplete: false)
+        }
+
+        var keyword = request.keyword
+        if let language = request.options.language { keyword += " language:\"\(language.name)\"" }
+
+        var query = [
+            URLQueryItem(name: "q", value: keyword),
+            URLQueryItem(name: "page", value: String(page)),
+            URLQueryItem(name: "per_page", value: String(GitHubPagination.pageSize)),
+        ]
+
+        switch request.options.sort {
+        case .bestMatch: break
+        case .stars: query.append(URLQueryItem(name: "sort", value: "stars"))
+        case .updated: query.append(URLQueryItem(name: "sort", value: "updated"))
+        }
+
+        if request.options.sort != .bestMatch {
+            query.append(URLQueryItem(name: "order", value: "desc"))
+        }
+
         do {
-            let data = try await client.get(
-                path: "search/repositories",
-                query: [
-                    URLQueryItem(name: "q", value: keyword), URLQueryItem(name: "page", value: "1"),
-                    URLQueryItem(name: "per_page", value: "30"),
-                ], resource: .search)
-            let result = try JSONDecoder().decode(GitHubSearchResponse.self, from: data)
-                .toSearchResult()
+            let response = try await client.get(
+                path: "search/repositories", query: query, resource: .search)
+
+            let result = try JSONDecoder().decode(GitHubSearchResponse.self, from: response.data)
+                .toSearchResult(
+                    page: page, hasNextLink: GitHubPagination.hasNextLink(response.link))
+
             try Task.checkCancellation()
+
             return result
         } catch { throw try GitHubHTTPFailure.transport(error) }
     }

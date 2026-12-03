@@ -1,6 +1,5 @@
 import Foundation
 
-// Wire-format types stay in Data; neither the ViewModel nor the views decode JSON.
 struct GitHubSearchResponse: Decodable {
     let totalCount: Int64
     let incomplete: Bool
@@ -12,12 +11,26 @@ struct GitHubSearchResponse: Decodable {
         case items
     }
 
-    func toSearchResult() throws -> SearchResult {
-        guard totalCount >= 0 else { throw RepositoryFailure.invalidResponse }
-        var ids: Set<Int64> = []
-        let repositories = try items.map { try $0.toSummary() }.filter {
-            ids.insert($0.id).inserted
+    func toSearchResult(page: Int, hasNextLink: Bool) throws -> SearchResult {
+        guard totalCount >= 0, (1...GitHubPagination.lastPage).contains(page) else {
+            throw RepositoryFailure.invalidResponse
         }
-        return SearchResult(repositories: repositories, incomplete: incomplete)
+
+        let offset = (page - 1) * GitHubPagination.pageSize
+        let count = min(GitHubPagination.pageSize, GitHubPagination.resultLimit - offset)
+
+        let summaries = try items.map { try $0.toSummary() }
+        let pageItems = summaries.prefix(count)
+
+        var ids: Set<Int64> = []
+        let repositories = pageItems.filter { ids.insert($0.id).inserted }
+
+        let atLimit = offset + pageItems.count >= GitHubPagination.resultLimit
+        let nextPage =
+            !atLimit && items.count >= GitHubPagination.pageSize && hasNextLink ? page + 1 : nil
+
+        return SearchResult(
+            repositories: repositories, incomplete: incomplete, nextPage: nextPage,
+            limitReached: atLimit && totalCount > Int64(GitHubPagination.resultLimit))
     }
 }

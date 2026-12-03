@@ -8,11 +8,18 @@ struct SearchScreen: View {
     let onRetry: @MainActor @Sendable () -> Void
     let onSelectRepository: @MainActor @Sendable (Int64) -> Void
 
+    let onSort: @MainActor @Sendable (SearchSort) -> Void
+    let onLanguage: @MainActor @Sendable (SearchLanguage?) -> Void
+    let onLoadPage: @MainActor @Sendable (SearchPageRequest) -> Void
+
     @FocusState private var queryFocused: Bool
+    @State private var visible = false
     var body: some View {
         RetryCooldown(retryAt: state.retryAllowedAt) { cooldownActive in
             content(cooldownActive: cooldownActive)
         }
+        .onAppear { visible = true }
+        .onDisappear { visible = false }
     }
 
     private func content(cooldownActive: Bool) -> some View {
@@ -28,6 +35,7 @@ struct SearchScreen: View {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: AppLayout.large) {
                         controls(cooldownActive: cooldownActive).id("search.controls")
+
                         searchContent(cooldownActive: cooldownActive)
                     }
                     .padding(AppLayout.screenPadding)
@@ -35,10 +43,8 @@ struct SearchScreen: View {
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .accessibilityIdentifier("search.scroll")
-                .onChange(of: state.status) { _, status in
-                    if case .loading = status {
-                        proxy.scrollTo("search.controls", anchor: .top)
-                    }
+                .onChange(of: state.generation) { _, _ in
+                    proxy.scrollTo("search.controls", anchor: .top)
                 }
             }
         }
@@ -49,6 +55,7 @@ struct SearchScreen: View {
             VStack(alignment: .leading, spacing: AppLayout.extraSmall) {
                 Text("Repository keyword")
                     .font(.subheadline)
+
                 TextField("", text: $query)
                     .textFieldStyle(.plain)
                     .padding(AppLayout.medium)
@@ -76,6 +83,17 @@ struct SearchScreen: View {
                 .buttonStyle(.borderedProminent)
                 .disabled(state.isSubmittingDraft || cooldownActive)
                 .accessibilityIdentifier("search.submit")
+
+            SearchOptionsControls(
+                options: state.options,
+                onSort: {
+                    queryFocused = false
+                    onSort($0)
+                },
+                onLanguage: {
+                    queryFocused = false
+                    onLanguage($0)
+                })
         }
     }
 
@@ -84,36 +102,50 @@ struct SearchScreen: View {
         switch state.status {
         case .idle:
             statusText("Search public repositories on GitHub.", identifier: "search.idle")
-        case .loading(let query):
+
+        case .loading(let request):
             HStack(spacing: AppLayout.medium) {
                 ProgressView()
                     .frame(width: AppLayout.progressSize, height: AppLayout.progressSize)
-                statusText("Searching for “\(query)”…", identifier: "search.loading")
+                statusText("Searching for “\(request.keyword)”…", identifier: "search.loading")
             }
-        case .results(let query, let repositories, let incomplete):
-            statusText("Results for “\(query)”", identifier: "search.results")
-            if incomplete { incompleteNotice }
-            ForEach(repositories) { repository in
-                Button {
-                    queryFocused = false
-                    onSelectRepository(repository.id)
-                } label: {
-                    RepositoryRow(repository: repository)
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("repository.\(repository.id)")
+
+        case .results(let results):
+            statusText("Results for “\(results.request.keyword)”", identifier: "search.results")
+
+            if results.incomplete { incompleteNotice }
+
+            ForEach(Array(results.repositories.enumerated()), id: \.element.id) {
+                index, repository in
+                SearchRepositoryButton(
+                    repository: repository, pageRequest: state.nextPageRequest,
+                    shouldPrefetch: index >= max(0, results.repositories.count - 4),
+                    searchVisible: visible,
+                    onSelect: { id in
+                        queryFocused = false
+                        onSelectRepository(id)
+                    }, onLoadPage: onLoadPage)
             }
-        case .empty(let query, let incomplete):
+
+            paginationContent(results.pagination, cooldownActive: cooldownActive)
+
+        case .empty(let request, let incomplete):
             if incomplete {
-                statusText("No repositories returned for “\(query)”.", identifier: "search.empty")
+                statusText(
+                    "No repositories returned for “\(request.keyword)”.", identifier: "search.empty"
+                )
                 incompleteNotice
             } else {
-                statusText("No repositories found for “\(query)”.", identifier: "search.empty")
+                statusText(
+                    "No repositories found for “\(request.keyword)”.", identifier: "search.empty")
             }
-        case .failure(let query, let failure):
+
+        case .failure(let request, let failure):
             VStack(alignment: .leading, spacing: AppLayout.small) {
-                statusText("Couldn’t search for “\(query)”", identifier: "search.error")
+                statusText("Couldn’t search for “\(request.keyword)”", identifier: "search.error")
+
                 RepositoryFailureMessage(failure: failure)
+
                 Button("Retry") {
                     queryFocused = false
                     onRetry()
@@ -122,6 +154,42 @@ struct SearchScreen: View {
                 .disabled(cooldownActive)
                 .accessibilityIdentifier("search.retry")
             }
+        }
+    }
+
+    @ViewBuilder
+    private func paginationContent(_ pagination: SearchPagination, cooldownActive: Bool)
+        -> some View
+    {
+        switch pagination {
+        case .available, .end: EmptyView()
+
+        case .loading:
+            HStack(spacing: AppLayout.medium) {
+                ProgressView()
+                Text("Loading more repositories…")
+                    .accessibilityIdentifier("search.page.loading")
+            }
+
+        case .failure(_, let failure):
+            VStack(alignment: .leading, spacing: AppLayout.small) {
+                Text("Couldn’t load more repositories")
+                    .font(.headline)
+                    .accessibilityIdentifier("search.page.error")
+
+                RepositoryFailureMessage(failure: failure)
+
+                Button("Retry", action: onRetry)
+                    .buttonStyle(.borderedProminent)
+                    .disabled(cooldownActive)
+                    .accessibilityIdentifier("search.page.retry")
+            }
+
+        case .limitReached:
+            Text(
+                "GitHub only provides the first 1,000 search results. Narrow your search to find more."
+            )
+            .accessibilityIdentifier("search.page.limit")
         }
     }
 
@@ -139,9 +207,11 @@ struct SearchScreen: View {
 
     private func submit() {
         guard state.retryAllowedAt.map({ $0 > Date() }) != true else { return }
+
         if !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             queryFocused = false
         }
+
         onSubmit()
     }
 }
@@ -149,23 +219,17 @@ struct SearchScreen: View {
 #Preview("Initial") {
     SearchScreen(
         state: SearchUiState(), query: .constant(""), onSubmit: {}, onRetry: {},
-        onSelectRepository: { _ in })
+        onSelectRepository: { _ in }, onSort: { _ in }, onLanguage: { _ in }, onLoadPage: { _ in })
 }
 
 #Preview("Results") {
     SearchScreen(
         state: SearchUiState(
             query: "swift",
-            status: .results(query: "swift", repositories: SampleRepositorySearch.repositories)
-        ),
-        query: .constant("swift"), onSubmit: {}, onRetry: {}, onSelectRepository: { _ in }
-    )
-}
-
-#Preview("Failure") {
-    SearchScreen(
-        state: SearchUiState(
-            query: "swift", status: .failure(query: "swift", failure: .connectivity)),
-        query: .constant("swift"), onSubmit: {}, onRetry: {}, onSelectRepository: { _ in }
-    )
+            status: .results(
+                SearchResults(
+                    request: SearchRequest(keyword: "swift"),
+                    repositories: SampleRepositorySearch.repositories))),
+        query: .constant("swift"), onSubmit: {}, onRetry: {}, onSelectRepository: { _ in },
+        onSort: { _ in }, onLanguage: { _ in }, onLoadPage: { _ in })
 }

@@ -12,4 +12,6 @@ Repo Explorer studies native iOS development from an Android developer's perspec
 
 Android changes follow the [feature packaging and Compose conventions](docs/architecture/android.md#package-boundaries). iOS changes follow the [architecture and ownership direction](docs/architecture/ios.md) and stay within the agreed increment. The [roadmap](docs/roadmap.md) describes the review process and upcoming work. Coding agents must also follow [AGENTS.md](AGENTS.md).
 
+In Swift source and tests, separate logical steps with blank lines. Keep related statements and SwiftUI modifier chains together so validation, state changes, async work, and assertions are easy to follow.
+
 Documentation should describe reproducible setup, implemented behavior, and architectural reasoning. Keep personal study notes, credentials, local environment files, generated build products, and proprietary material out of commits.

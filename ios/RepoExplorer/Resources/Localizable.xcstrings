@@ -4,6 +4,50 @@
     "" : {
 
     },
+    "Any" : {
+      "comment" : "Search options and pagination.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Any"
+          }
+        }
+      }
+    },
+    "Apply" : {
+      "comment" : "Search options and pagination.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply"
+          }
+        }
+      }
+    },
+    "Best match" : {
+      "comment" : "Search options and pagination.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best match"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "comment" : "Search options and pagination.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
     "Couldn’t connect to GitHub. Check your connection and try again." : {
       "comment" : "Connectivity failure when searching GitHub.",
       "localizations" : {
@@ -11,6 +55,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn’t connect to GitHub. Check your connection and try again."
+          }
+        }
+      }
+    },
+    "Couldn’t load more repositories" : {
+      "comment" : "Search options and pagination.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t load more repositories"
           }
         }
       }
@@ -103,6 +158,17 @@
         }
       }
     },
+    "GitHub only provides the first 1,000 search results. Narrow your search to find more." : {
+      "comment" : "Search options and pagination.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub only provides the first 1,000 search results. Narrow your search to find more."
+          }
+        }
+      }
+    },
     "GitHub returned a response we couldn’t read. Try again." : {
       "comment" : "Invalid or undecodable search response.",
       "localizations" : {
@@ -147,6 +213,39 @@
         }
       }
     },
+    "Language" : {
+      "comment" : "Search options and pagination.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language"
+          }
+        }
+      }
+    },
+    "Language name" : {
+      "comment" : "Search options and pagination.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language name"
+          }
+        }
+      }
+    },
+    "Language names cannot contain quotes, backslashes, or control characters." : {
+      "comment" : "Search options and pagination.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language names cannot contain quotes, backslashes, or control characters."
+          }
+        }
+      }
+    },
     "Language: %@" : {
       "comment" : "Repository primary programming language, when present.",
       "localizations" : {
@@ -158,6 +257,28 @@
         }
       }
     },
+    "Leave blank for any language. Examples: Swift, C++, Common Lisp." : {
+      "comment" : "Search options and pagination.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave blank for any language. Examples: Swift, C++, Common Lisp."
+          }
+        }
+      }
+    },
+    "Loading more repositories…" : {
+      "comment" : "Search options and pagination.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading more repositories…"
+          }
+        }
+      }
+    },
     "Loading repository…" : {
       "comment" : "Repository Details loading message.",
       "localizations" : {
@@ -165,6 +286,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Loading repository…"
+          }
+        }
+      }
+    },
+    "Most stars" : {
+      "comment" : "Search options and pagination.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Most stars"
           }
         }
       }
@@ -209,6 +341,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Owner: %@"
+          }
+        }
+      }
+    },
+    "Recently updated" : {
+      "comment" : "Search options and pagination.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recently updated"
           }
         }
       }
@@ -298,6 +441,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Searching for “%@”…"
+          }
+        }
+      }
+    },
+    "Sort" : {
+      "comment" : "Search options and pagination.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sort"
+          }
+        }
+      }
+    },
+    "Sort: %@" : {
+      "comment" : "Search options and pagination.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sort: %@"
           }
         }
       }

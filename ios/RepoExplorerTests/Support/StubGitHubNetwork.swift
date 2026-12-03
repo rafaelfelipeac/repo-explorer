@@ -48,6 +48,7 @@ final class StubGitHubNetwork: Sendable {
                 started.removeAll()
                 return waiters
             }
+
             for waiter in waiters { waiter.resume() }
             return reply(request)
         }
@@ -59,6 +60,7 @@ final class StubGitHubNetwork: Sendable {
                 stopped.removeAll()
                 return waiters
             }
+
             for waiter in waiters { waiter.resume() }
         }
 
@@ -69,6 +71,7 @@ final class StubGitHubNetwork: Sendable {
                     started.append(continuation)
                     return false
                 }
+
                 if ready { continuation.resume() }
             }
         }
@@ -80,6 +83,7 @@ final class StubGitHubNetwork: Sendable {
                     stopped.append(continuation)
                     return false
                 }
+
                 if ready { continuation.resume() }
             }
         }
@@ -95,6 +99,7 @@ private final class StubGitHubURLProtocol: URLProtocol, @unchecked Sendable {
         func insert(_ state: StubGitHubNetwork.State, host: String) {
             lock.withLock { states[host] = state }
         }
+
         func remove(host: String) { lock.withLock { states[host] = nil } }
         func state(host: String) -> StubGitHubNetwork.State? { lock.withLock { states[host] } }
     }
@@ -109,6 +114,7 @@ private final class StubGitHubURLProtocol: URLProtocol, @unchecked Sendable {
             client?.urlProtocol(self, didFailWithError: URLError(.unsupportedURL))
             return
         }
+
         switch state.receive(request) {
         case .http(let status, let headers, let data):
             let response = HTTPURLResponse(
@@ -126,6 +132,7 @@ private final class StubGitHubURLProtocol: URLProtocol, @unchecked Sendable {
 
     override func stopLoading() {
         guard let host = request.url?.host else { return }
+
         Self.registry.state(host: host)?.stop()
     }
 }

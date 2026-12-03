@@ -1,3 +1,3 @@
 protocol RepositorySearch: Sendable {
-    func search(query: String) async throws -> SearchResult
+    func search(request: SearchRequest, page: Int) async throws -> SearchResult
 }

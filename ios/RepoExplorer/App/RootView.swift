@@ -17,7 +17,10 @@ struct RootView: View {
                 state: viewModel.state,
                 query: Binding(get: { viewModel.state.query }, set: viewModel.editQuery),
                 onSubmit: { viewModel.submit() }, onRetry: { viewModel.retry() },
-                onSelectRepository: { path.append(.repositoryDetails(id: $0)) }
+                onSelectRepository: { path.append(.repositoryDetails(id: $0)) },
+                onSort: { viewModel.changeSort($0) },
+                onLanguage: { viewModel.changeLanguage($0) },
+                onLoadPage: { viewModel.loadNextPage($0) }
             )
             .navigationTitle("Search")
             .toolbar(.hidden, for: .navigationBar)
@@ -28,6 +31,7 @@ struct RootView: View {
                 }
             }
         }
+
         // Covering Search with Details does not remove its feature owner.
         .onDisappear { viewModel.cancelSearch() }
     }

@@ -27,6 +27,7 @@ struct GitHubRepositoryResponse: Decodable {
 
     init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
+
         id = try values.decode(Int64.self, forKey: .id)
         name = try values.decode(String.self, forKey: .name)
         fullName = try values.decode(String.self, forKey: .fullName)
@@ -36,6 +37,7 @@ struct GitHubRepositoryResponse: Decodable {
         stars = try values.decode(Int.self, forKey: .stars)
         forks = try values.decode(Int.self, forKey: .forks)
         htmlURL = try values.decode(String.self, forKey: .htmlURL)
+
         // A malformed optional timestamp does not invalidate otherwise usable metadata.
         updatedAt = try? values.decode(String.self, forKey: .updatedAt)
     }
@@ -45,6 +47,7 @@ struct GitHubRepositoryResponse: Decodable {
             stars >= 0, forks >= 0,
             fullName.caseInsensitiveCompare("\(owner.login)/\(name)") == .orderedSame
         else { throw RepositoryFailure.invalidResponse }
+
         return RepositorySummary(
             id: id, name: name, owner: owner.login, description: description?.nonblank,
             language: language?.nonblank, stars: stars, forks: forks,
@@ -52,6 +55,7 @@ struct GitHubRepositoryResponse: Decodable {
             updatedAt: updatedAt.flatMap { value in
                 let formatter = ISO8601DateFormatter()
                 formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+
                 return formatter.date(from: value) ?? ISO8601DateFormatter().date(from: value)
             }
         )

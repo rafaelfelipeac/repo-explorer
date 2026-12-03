@@ -4,6 +4,7 @@ enum GitHubRepositoryURL {
     static func validated(_ candidate: String, owner: String, name: String) -> URL? {
         let allowed = CharacterSet(
             charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._-")
+
         guard
             [owner, name].allSatisfy({ segment in
                 !segment.isEmpty && segment != "." && segment != ".."
@@ -14,6 +15,7 @@ enum GitHubRepositoryURL {
             parts.query == nil, parts.fragment == nil,
             parts.percentEncodedPath.caseInsensitiveCompare("/\(owner)/\(name)") == .orderedSame
         else { return nil }
+
         return URL(string: "https://github.com" + parts.percentEncodedPath)
     }
 }

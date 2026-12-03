@@ -8,15 +8,19 @@ struct RepositoryRow: View {
             Text(verbatim: repository.name)
                 .font(.title3)
                 .accessibilityAddTraits(.isHeader)
+
             Text("Owner: \(repository.owner)")
                 .font(.subheadline)
+
             if let description = repository.description {
                 Text(verbatim: description)
                     .font(.subheadline)
             }
+
             if let language = repository.language {
                 Text("Language: \(language)")
             }
+
             Text("Stars: \(repository.stars.formatted())")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
