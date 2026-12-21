@@ -3,6 +3,9 @@ import SwiftUI
 @MainActor
 struct SearchRepositoryButton: View {
     let repository: RepositorySummary
+    let favorite: RepositoryFavoriteState
+    let onSetFavorite: @MainActor @Sendable (RepositorySummary, Bool) -> Void
+    let onRetryFavorites: @MainActor @Sendable () -> Void
     let pageRequest: SearchPageRequest?
     let shouldPrefetch: Bool
     let searchVisible: Bool
@@ -10,14 +13,12 @@ struct SearchRepositoryButton: View {
     let onLoadPage: @MainActor @Sendable (SearchPageRequest) -> Void
 
     @State private var visible = false
+
     var body: some View {
-        Button {
-            onSelect(repository.id)
-        } label: {
-            RepositoryRow(repository: repository)
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("repository.\(repository.id)")
+        RepositoryCard(
+            repository: repository, favorite: favorite, onSelect: onSelect,
+            onSetFavorite: onSetFavorite, onRetryFavorites: onRetryFavorites
+        )
         .onScrollVisibilityChange(threshold: 0.01) { value in
             visible = value
 

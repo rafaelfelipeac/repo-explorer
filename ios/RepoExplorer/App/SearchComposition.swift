@@ -9,6 +9,8 @@ enum SearchComposition {
 
             let arguments = ProcessInfo.processInfo.arguments
 
+            if arguments.contains("--ui-test-search-delayed") { return DelayedSampleSearch() }
+
             if arguments.contains("--ui-test-search-retry") { return RetrySampleRepositorySearch() }
 
             if arguments.contains("--ui-test-search-incomplete") {
@@ -33,6 +35,18 @@ enum SearchComposition {
 }
 
 #if DEBUG
+    private actor DelayedSampleSearch: RepositorySearch {
+        private var requests = 0
+
+        func search(request: SearchRequest, page: Int) async throws -> SearchResult {
+            requests += 1
+            guard requests == 1 else { throw RepositoryFailure.unexpected }
+
+            return try await SampleRepositorySearch(delay: .seconds(8)).search(
+                request: request, page: page)
+        }
+    }
+
     // Controlled repositories keep UI automation offline. Normal Debug and Release use GitHub.
     private actor RetrySampleRepositorySearch: RepositorySearch {
         private var attempts = 0

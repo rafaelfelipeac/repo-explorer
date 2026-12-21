@@ -24,8 +24,6 @@ struct RepositoryRow: View {
             Text("Stars: \(repository.stars.formatted())")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(AppLayout.large)
-        .background(.quaternary, in: RoundedRectangle(cornerRadius: AppLayout.cornerRadius))
         .accessibilityElement(children: .contain)
 
     }

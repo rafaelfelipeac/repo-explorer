@@ -20,7 +20,7 @@ enum DetailsComposition {
 
 #if DEBUG
     enum DetailsScenario: String {
-        case retry, notFound, slow, rateLimit, invalidURL, openURLFailure, many
+        case retry, notFound, slow, rateLimit, invalidURL, openURLFailure, many, offline, resume
 
         static var current: Self? {
             let prefix = "--ui-test-details="
@@ -42,8 +42,10 @@ enum DetailsComposition {
             let attempt = attempts[repositoryID]!
 
             switch scenario {
+            case .offline: throw RepositoryFailure.connectivity
             case .notFound: throw RepositoryFailure.http(status: 404)
             case .slow: try await Task.sleep(for: .seconds(60))
+            case .resume where attempt == 1: try await Task.sleep(for: .seconds(60))
             case .rateLimit:
                 throw RepositoryFailure.rateLimited(retryAt: Date().addingTimeInterval(60))
             case .retry where attempt == 1: throw RepositoryFailure.connectivity

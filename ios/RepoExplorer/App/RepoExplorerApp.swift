@@ -16,6 +16,8 @@ struct RepoExplorerApp: App {
     }
 
     private var root: some View {
-        RootView(searchRepository: dependencies.search, detailsRepository: dependencies.details)
+        RootView(
+            searchRepository: dependencies.search, detailsRepository: dependencies.details,
+            favoritesRepository: dependencies.favorites)
     }
 }

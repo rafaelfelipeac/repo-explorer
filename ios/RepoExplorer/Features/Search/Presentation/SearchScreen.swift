@@ -12,8 +12,13 @@ struct SearchScreen: View {
     let onLanguage: @MainActor @Sendable (SearchLanguage?) -> Void
     let onLoadPage: @MainActor @Sendable (SearchPageRequest) -> Void
 
+    var favorites = FavoritesUiState()
+    var onSetFavorite: @MainActor @Sendable (RepositorySummary, Bool) -> Void = { _, _ in }
+    var onRetryFavorites: @MainActor @Sendable () -> Void = {}
+
     @FocusState private var queryFocused: Bool
     @State private var visible = false
+
     var body: some View {
         RetryCooldown(retryAt: state.retryAllowedAt) { cooldownActive in
             content(cooldownActive: cooldownActive)
@@ -118,7 +123,9 @@ struct SearchScreen: View {
             ForEach(Array(results.repositories.enumerated()), id: \.element.id) {
                 index, repository in
                 SearchRepositoryButton(
-                    repository: repository, pageRequest: state.nextPageRequest,
+                    repository: repository, favorite: favorites.favorite(for: repository.id),
+                    onSetFavorite: onSetFavorite, onRetryFavorites: onRetryFavorites,
+                    pageRequest: state.nextPageRequest,
                     shouldPrefetch: index >= max(0, results.repositories.count - 4),
                     searchVisible: visible,
                     onSelect: { id in

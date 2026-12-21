@@ -1,6 +1,6 @@
 # iOS Architecture
 
-Repo Explorer implements native iOS features in discussed increments. Increments 1–4 established the app, live Search, Details, and navigation; Increment 5 adds pagination and search options. See [ADR 0005](../decisions/0005-ios-foundation.md), [ADR 0006](../decisions/0006-ios-sample-search.md), [ADR 0007](../decisions/0007-ios-live-search.md), [ADR 0008](../decisions/0008-ios-details-and-navigation.md), and [ADR 0009](../decisions/0009-ios-complete-search.md).
+Repo Explorer implements native iOS features in discussed increments. Increments 1–4 established the app, live Search, Details, and navigation; Increment 5 adds pagination and search options, and Increment 6 adds persisted favorites and offline Details. See [ADR 0005](../decisions/0005-ios-foundation.md), [ADR 0006](../decisions/0006-ios-sample-search.md), [ADR 0007](../decisions/0007-ios-live-search.md), [ADR 0008](../decisions/0008-ios-details-and-navigation.md), [ADR 0009](../decisions/0009-ios-complete-search.md), and [ADR 0010](../decisions/0010-ios-favorites-and-offline-access.md).
 
 ## Project and startup
 
@@ -10,9 +10,9 @@ RepoExplorerApp is the main-actor SwiftUI entry point. AppComposition constructs
 
 ## Boundaries
 
-Search and Details each have Presentation, Domain, and Data folders. Presentation contains views, observable ViewModels, and feature state. Domain contains feature protocols and result values. Data contains endpoint implementations and feature-specific response envelopes. These are logical boundaries inside one target.
+Search, Details, and Favorites each have Presentation, Domain, and Data folders. Presentation contains views, observable ViewModels, and feature state. Domain contains feature protocols and result values. Data contains endpoint implementations and feature-specific response envelopes. These are logical boundaries inside one target.
 
-Core/Model holds the immutable RepositorySummary and RepositoryFailure shared by both features. Core/Network holds GitHubClient, shared HTTP/transport mapping, the repository DTO/mapper, and canonical URL validation. Core/Presentation holds shared named layout values, safe failure messages, and the view-scoped cooldown wake-up. Add shared code only when there are actual consumers; there are no framework-style forwarding layers or extra packages.
+Core/Model holds the immutable RepositorySummary and RepositoryFailure shared by both features. Core/Network holds GitHubClient, shared HTTP/transport mapping, the repository DTO/mapper, and canonical URL validation. Core/Presentation holds shared metadata/card rendering, favorite state/controls/feedback, named layout values, safe failure messages, and the view-scoped cooldown wake-up. Add shared code only when there are actual consumers; there are no framework-style forwarding layers or extra packages.
 
 RepositorySummary contains the stable ID, name, owner, optional description/language, stars, forks, optional validated GitHub URL, and optional update Date. DTOs remain in Data/Core networking. Required metadata is decoded and validated without invented defaults; optional blank strings and malformed optional dates are omitted. An unusable URL does not discard the remaining metadata.
 
@@ -30,13 +30,25 @@ SearchScreen scrolls to its controls on a replacement generation and keeps posit
 
 ## Navigation and Details
 
-Root owns a typed AppRoute array bound to NavigationStack. Search cards forward only their repository ID. Native Back and swipe-back remove the Details route. Search and its ScrollView remain owned by the existing root, preserving draft, displayed results, and position without a new search. This is tested with a long controlled list and a draft different from the submitted query.
+Root owns the selected tab and a typed AppRoute array for each NavigationStack inside TabView. Search and Favorites keep independent stacks, and the native tab bar remains available in Details. Search cards forward only their repository ID. Native Back and swipe-back remove the Details route. Search and its ScrollView remain owned by the existing root, preserving draft, displayed results, and position without a new search. This is tested with a long controlled list and a draft different from the submitted query.
 
 DetailsDestination owns its observable DetailsViewModel through State. Its entry task starts the ViewModel-owned request once, and its disappearance explicitly cancels it. The explicit hook matters because starting an unstructured task does not transfer its lifetime to the triggering SwiftUI task. Completed/error state survives reappearance; a new destination constructs a new owner and starts a fresh load.
 
 RepositoryDetailsLoading loads one repository by Int64 ID. Invalid IDs avoid HTTP, the response ID must match, 404 becomes not-found, and recoverable failures retry that same ID. Cancellation is not an error; request identity and weak capture reject late responses after leaving. DetailsScreen renders state and forwards Retry. It keeps URL-opening feedback locally and invokes the environment openURL action only after a button press, avoiding replayed external-opening effects.
 
-Details follows Android's content order: name/owner, optional description, language, stars, forks, optional update date, canonical URL, and external-open action. It uses the native navigation bar and Back gesture. Favorites and labeled offline snapshots arrive together in Increment 6. Back restoration here is in-memory; persistent navigation restoration and deep links are not implemented.
+Details follows Android's content order: name/owner, optional description, language, stars, forks, optional update date, canonical URL, and external-open action. It uses the native navigation bar and Back gesture. The toolbar star appears for loaded live/saved metadata and uses shared favorite state. A connectivity/timeout failure reads a saved snapshot by ID, labels it, and offers live Retry. Other failures do not use saved data. A failed/missing saved lookup preserves the original network failure. Cancellation and request identity guard this second async boundary too; lookup does not retain a discarded destination. Back restoration here is in-memory; persistent navigation restoration and deep links are not implemented.
+
+## Favorites persistence and shared state
+
+Root retains one main-actor observable FavoritesViewModel across both tabs and Details. Screens receive values and callbacks; Search and Details do not maintain their own saved-ID sets. The view model observes one ordered asynchronous stream and owns per-ID writes, pending targets, and failures. Controls remain pending until both the write returns successfully and observation confirms its target state. Changes for different IDs can be requested independently. No optimistic favorite update is published, and navigating away does not cancel a write.
+
+FavoritesRepository provides observation, save, remove, and saved-snapshot lookup. SwiftDataFavoritesRepository opens its container lazily on its actor and creates a private ModelActor worker there. Opening/fetching/writing stays outside the main UI actor. FavoriteRecord is a persistence-only model with a unique GitHub ID, repository metadata, and savedAt; only immutable RepositorySummary values cross the boundary. URLs are revalidated on read. Sort order is savedAt descending, then ID descending. Existing IDs keep their original snapshot/time; removing an absent ID is harmless.
+
+The worker creates a clean operation context with autosave disabled for each read/write. This prevents a failed deletion cached after rollback on iOS 18 from leaking into later operations; all contexts remain confined to the same serial actor. It prepares the result values before committing, explicitly saves inserts/removals, and rolls back on failure. Successful commits publish already-prepared ordered snapshots to observers; a post-commit fetch failure cannot misreport a committed write as failed. Streams initially emit the current state, buffer the newest snapshot, and remove subscriptions on termination. All app writes use this repository; there are no external writers or CloudKit synchronization to reconcile.
+
+Failed opening/reading is retryable without silently switching to memory or erasing data. The Favorites screen distinguishes loading, empty, loaded, and read failure. Unknown favorite state disables changes while Search remains available. Per-ID write failures preserve the confirmed choice. The app's normal store lives in Application Support; previews and ordinary UI fixtures use isolated memory stores, while restart tests use separate temporary test-store identities. The initial schema is established here; future model changes must plan and test migration without deleting saved data.
+
+Search work can finish while its tab is hidden, but visibility and selected-tab/route checks prevent hidden prefetch. Each Details destination cancels unfinished loading when hidden, restarts unfinished work on return, and retains completed state. Tab changes retain in-memory navigation and scrolling; only favorites survive process restart. Removing a favorite does not erase an already displayed offline snapshot or update it automatically.
 
 ## Networking and concurrency
 

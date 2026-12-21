@@ -77,6 +77,10 @@ Details scenarios use `--ui-test-details=retry`, `notFound`, `slow`, `rateLimit`
 
 Pagination scenarios use `--ui-test-search-pages=normal`, `retry`, `rate`, or `limit`, alongside the sample flag. They use small, overlapping fixture pages to exercise scrolling without a long test; real HTTP pages remain 30 items. Tests cover page retry with retained rows, deduplication, loaded-page preservation on Back, options applied to the submitted keyword with an edited draft, language validation/cancel/clear, pre-search sort selection, cooldown, and cap feedback. These fixtures and their Details implementation are Debug-only.
 
+Favorites normally use a disk-backed SwiftData store, opened lazily with retryable failure handling. Tests use isolated storage and never erase normal app favorites. Swift Testing covers a temporary disk store reopened through a new repository, immutable snapshots, ID/time ordering, duplicate writes, and actual save failures against a read-only store followed by rollback verification. Controlled streams exercise both observation-before-write-completion and completion-before-observation.
+
+Every UI-test launch argument selects isolated Favorites storage. `--ui-test-favorites=readFailure`, `writeFailure`, or `slowWrite` exercises initial read retry, first save/removal failures, or an eight-second pending write. `--ui-test-favorites-store=<UUID>` selects a separate disk store for restart tests; `--ui-test-favorites-reset` resets only that test identity and must be omitted on the relaunch that checks persistence. `--ui-test-details=offline` fails with connectivity to exercise saved fallback; `resume` suspends the first Details load so tab cancellation/re-entry is observable. `--ui-test-search-delayed` delays a single sample search and rejects a second fetch, detecting cancellation/refetch on tab changes. The scenario branches are excluded from Release. Favorites UI tests also cover independent tab history, loaded-page position, shared stars, failed removals, and persisted removal after offline restart.
+
 To apply formatting rather than just check it:
 
 ```sh

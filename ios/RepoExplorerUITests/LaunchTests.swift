@@ -46,8 +46,12 @@ final class LaunchTests: XCTestCase {
         XCTAssertTrue(title.isHittable)
 
         let repository = app.staticTexts["swift-notes"]
-        for _ in 0..<4 where !repository.isHittable {
-            app.scrollViews.firstMatch.swipeUp()
+        for _ in 0..<12 where !repository.isHittable {
+            let scroll = app.scrollViews["search.scroll"]
+            // Keep the drag above the floating tab bar in compact landscape layouts.
+            let start = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            let end = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1))
+            start.press(forDuration: 0.1, thenDragTo: end)
         }
 
         XCTAssertTrue(repository.isHittable)

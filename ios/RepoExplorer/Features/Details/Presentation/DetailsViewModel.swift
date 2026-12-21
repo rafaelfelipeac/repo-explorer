@@ -7,13 +7,18 @@ final class DetailsViewModel {
     let repositoryID: Int64
 
     @ObservationIgnored private let repository: any RepositoryDetailsLoading
+    @ObservationIgnored private let favorites: (any FavoritesRepository)?
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var requestID = 0
     @ObservationIgnored private var hasLoaded = false
 
-    init(repositoryID: Int64, repository: any RepositoryDetailsLoading) {
+    init(
+        repositoryID: Int64, repository: any RepositoryDetailsLoading,
+        favorites: (any FavoritesRepository)? = nil
+    ) {
         self.repositoryID = repositoryID
         self.repository = repository
+        self.favorites = favorites
     }
 
     deinit { task?.cancel() }
@@ -48,7 +53,7 @@ final class DetailsViewModel {
 
         state = .loading
 
-        let request = Task { [weak self, repository, repositoryID] in
+        let request = Task { [weak self, repository, repositoryID, favorites] in
             do {
                 let result = try await repository.load(repositoryID: repositoryID)
 
@@ -66,16 +71,27 @@ final class DetailsViewModel {
 
                 self.task = nil
             } catch {
+                let failure = (error as? RepositoryFailure) ?? .unexpected
+                var snapshot: RepositorySummary?
+
+                if !Task.isCancelled && !(error is CancellationError),
+                    failure == .connectivity || failure == .timeout, let favorites
+                {
+                    snapshot = try? await favorites.savedSnapshot(repositoryID: repositoryID)
+                }
+
                 guard let self, self.requestID == current else { return }
 
                 self.task = nil
 
                 if Task.isCancelled || error is CancellationError {
                     self.hasLoaded = false
-                } else if error as? RepositoryFailure == .http(status: 404) {
+                } else if let snapshot, snapshot.id == repositoryID {
+                    self.state = .loaded(snapshot, source: .saved)
+                } else if failure == .http(status: 404) {
                     self.state = .notFound
                 } else {
-                    self.state = .failure((error as? RepositoryFailure) ?? .unexpected)
+                    self.state = .failure(failure)
                 }
             }
         }

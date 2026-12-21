@@ -59,6 +59,17 @@
         }
       }
     },
+    "Couldn’t load favorites." : {
+      "comment" : "Favorites state, actions, and offline snapshot feedback.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t load favorites."
+          }
+        }
+      }
+    },
     "Couldn’t load more repositories" : {
       "comment" : "Search options and pagination.",
       "localizations" : {
@@ -103,6 +114,17 @@
         }
       }
     },
+    "Couldn’t update favorite. Your previous choice is unchanged. Try again." : {
+      "comment" : "Favorites state, actions, and offline snapshot feedback.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t update favorite. Your previous choice is unchanged. Try again."
+          }
+        }
+      }
+    },
     "Details" : {
       "comment" : "Native repository Details navigation title.",
       "localizations" : {
@@ -121,6 +143,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enter a search term."
+          }
+        }
+      }
+    },
+    "Favorite status unavailable" : {
+      "comment" : "Favorites state, actions, and offline snapshot feedback.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorite status unavailable"
+          }
+        }
+      }
+    },
+    "Favorites" : {
+      "comment" : "Favorites state, actions, and offline snapshot feedback.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorites"
           }
         }
       }
@@ -268,6 +312,39 @@
         }
       }
     },
+    "Loading" : {
+      "comment" : "Favorites state, actions, and offline snapshot feedback.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading"
+          }
+        }
+      }
+    },
+    "Loading favorite status" : {
+      "comment" : "Favorites state, actions, and offline snapshot feedback.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading favorite status"
+          }
+        }
+      }
+    },
+    "Loading favorites…" : {
+      "comment" : "Favorites state, actions, and offline snapshot feedback.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading favorites…"
+          }
+        }
+      }
+    },
     "Loading more repositories…" : {
       "comment" : "Search options and pagination.",
       "localizations" : {
@@ -301,6 +378,17 @@
         }
       }
     },
+    "No favorites yet. Tap a repository’s star to save it for offline access." : {
+      "comment" : "Favorites state, actions, and offline snapshot feedback.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No favorites yet. Tap a repository’s star to save it for offline access."
+          }
+        }
+      }
+    },
     "No repositories found for “%@”." : {
       "comment" : "Empty-result message containing the submitted search term.",
       "localizations" : {
@@ -319,6 +407,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No repositories returned for “%@”."
+          }
+        }
+      }
+    },
+    "Not saved" : {
+      "comment" : "Favorites state, actions, and offline snapshot feedback.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not saved"
           }
         }
       }
@@ -352,6 +451,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recently updated"
+          }
+        }
+      }
+    },
+    "Remove %@/%@ from favorites" : {
+      "comment" : "Favorites state, actions, and offline snapshot feedback.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %@/%@ from favorites"
           }
         }
       }
@@ -412,6 +522,50 @@
         }
       }
     },
+    "Retry favorites" : {
+      "comment" : "Favorites state, actions, and offline snapshot feedback.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retry favorites"
+          }
+        }
+      }
+    },
+    "Save %@/%@ to favorites" : {
+      "comment" : "Favorites state, actions, and offline snapshot feedback.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save %@/%@ to favorites"
+          }
+        }
+      }
+    },
+    "Saved" : {
+      "comment" : "Favorites state, actions, and offline snapshot feedback.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved"
+          }
+        }
+      }
+    },
+    "Saving changes" : {
+      "comment" : "Favorites state, actions, and offline snapshot feedback.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving changes"
+          }
+        }
+      }
+    },
     "Search" : {
       "comment" : "Search screen title, submit button, and keyboard action.",
       "localizations" : {
@@ -441,6 +595,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Searching for “%@”…"
+          }
+        }
+      }
+    },
+    "Showing a previously saved snapshot. It may be out of date." : {
+      "comment" : "Favorites state, actions, and offline snapshot feedback.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Showing a previously saved snapshot. It may be out of date."
           }
         }
       }
@@ -507,6 +672,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This repository may have been removed or is no longer public."
+          }
+        }
+      }
+    },
+    "Unavailable" : {
+      "comment" : "Favorites state, actions, and offline snapshot feedback.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unavailable"
           }
         }
       }

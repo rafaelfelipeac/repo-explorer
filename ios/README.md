@@ -2,7 +2,7 @@
 
 This is the native iOS implementation of Repo Explorer, developed incrementally from an Android developer's perspective. The [Android app](../android/) provides the behavior and visual reference; iOS follows native architecture and lifecycle conventions.
 
-Increment 5 adds pagination, sorting, and language filtering to live GitHub Search. Pages request 30 repositories and stop at GitHub's 1,000-result boundary; tapping a card loads fresh metadata by ID. Search and Details use URLSession/Decodable without authentication. Favorites, offline access, and settings arrive in later, separately agreed increments.
+Increment 6 adds persistent favorites, offline saved Details, and native Search/Favorites tabs to live GitHub Search. Pages request 30 repositories and stop at GitHub's 1,000-result boundary; tapping a card loads fresh metadata by ID. Search and Details use URLSession/Decodable without authentication. Favorites use SwiftData on disk. Settings arrive in a later, separately agreed increment.
 
 ## Run and try Search
 
@@ -16,11 +16,22 @@ Changing an option after a search restarts page 1 for the submitted keyword whil
 
 The layout follows Android's query field, Search button, status heading, and metadata cards in one scrolling column. Keyboard submission and the button perform the same action. Editing the input leaves the displayed search associated with its original submitted query; Retry also uses that submitted query. Tapping a card opens Details. Back returns to the existing search draft, selected options, loaded pages, and scroll position. Details displays forks, optional update date, and a validated GitHub URL in addition to the Search metadata. The external-open action reports an OS handoff failure; unavailable repositories show an explicit not-found state. Each newly opened destination fetches again.
 
+## Favorites and offline access
+
+Save or remove a repository with the star on a Search/Favorites card or the loaded Details toolbar. The star is separate from the card's navigation action. Search, Favorites, and Details share confirmed favorite state. Pending writes disable that repository's favorite controls everywhere; failed writes keep the previous choice and show inline feedback. Failed reads offer Retry and disable changes until favorites can be read.
+
+Favorites store metadata snapshots by GitHub ID, ordered by save time descending and then ID descending. Repeated saves do not overwrite a snapshot or move it in the list. Remove and save again to store newer metadata. Saved snapshots remain available after app restart without network access.
+
+Details always requests GitHub first. A connectivity or timeout failure can show a labeled saved snapshot and Retry; other failures remain explicit. Successful live loads do not rewrite favorites. Removing a favorite while reading its offline snapshot leaves the current content readable but removes the persisted fallback for future visits.
+
+Both tabs keep their own navigation stack and list position. Switching tabs preserves Search's draft, options, loaded pages, and existing Details destinations. Submitted Search work can finish while hidden; hidden Search does not prefetch more pages. Unfinished Details loading cancels when hidden and restarts on return, while completed content remains loaded. Favorite writes continue across navigation and tab changes. After app restart, favorites persist and Search/navigation start fresh.
+
 ## Organization
 
 - `RepoExplorer/App/`: app startup, dependency composition, and the root that owns the Search ViewModel.
 - `RepoExplorer/Core/`: shared repository metadata/failures, GitHub client and DTO mapping, URL validation, layout values, failure messaging, and cooldown presentation.
 - `RepoExplorer/Features/Search/Domain/`: the asynchronous search protocol, immutable request/options values, and paginated result envelope.
+- `RepoExplorer/Features/Favorites/`: persistence contract, SwiftData record/store, shared observable state, and Favorites UI.
 - `RepoExplorer/Features/Details/`: ID-based repository loading, destination-owned ViewModel, state, and Details UI.
 - `RepoExplorer/Features/Search/Data/`: the live GitHub repository, request construction, response DTOs/mapping, HTTP failure mapping, and a sample repository for previews/tests.
 - `RepoExplorer/Features/Search/Presentation/`: observable ViewModel, UI state, screen, option controls, visibility-driven paging, and metadata rows.
@@ -30,6 +41,6 @@ The layout follows Android's query field, Search button, status heading, and met
 - `RepoExplorerUITests/`: XCTest search flows and rotation validation, with screenshot attachments.
 - `.swift-format`: four-space formatting using the pinned Xcode toolchain.
 
-No external package or API token is required. Networking uses URLSession/Decodable; future persistence follows the agreed SwiftData direction. Swift Package Manager remains the dependency mechanism if a justified external dependency is added.
+No external package or API token is required. Networking uses URLSession/Decodable; local persistence uses SwiftData. Swift Package Manager remains the dependency mechanism if a justified external dependency is added.
 
-See the [setup and validation commands](../docs/development/ios-setup.md), [architecture](../docs/architecture/ios.md), [Search decision](../docs/decisions/0006-ios-sample-search.md), [live-search decision](../docs/decisions/0007-ios-live-search.md), [Details/navigation decision](../docs/decisions/0008-ios-details-and-navigation.md), [complete-search decision](../docs/decisions/0009-ios-complete-search.md), and [roadmap](../docs/roadmap.md). Build output and personal Xcode state are not committed.
+See the [setup and validation commands](../docs/development/ios-setup.md), [architecture](../docs/architecture/ios.md), [Search decision](../docs/decisions/0006-ios-sample-search.md), [live-search decision](../docs/decisions/0007-ios-live-search.md), [Details/navigation decision](../docs/decisions/0008-ios-details-and-navigation.md), [complete-search decision](../docs/decisions/0009-ios-complete-search.md), [favorites decision](../docs/decisions/0010-ios-favorites-and-offline-access.md), and [roadmap](../docs/roadmap.md). Build output and personal Xcode state are not committed.

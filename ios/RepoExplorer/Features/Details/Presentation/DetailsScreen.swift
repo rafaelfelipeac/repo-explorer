@@ -5,6 +5,9 @@ struct DetailsScreen: View {
     let state: DetailsUiState
     let onRetry: @MainActor @Sendable () -> Void
 
+    var favorite = RepositoryFavoriteState.loading
+    var onRetryFavorites: @MainActor @Sendable () -> Void = {}
+
     var body: some View {
         RetryCooldown(retryAt: state.retryAllowedAt) { cooldownActive in
             ScrollView {
@@ -15,8 +18,17 @@ struct DetailsScreen: View {
                         ProgressView()
                         Text("Loading repository…").accessibilityIdentifier("details.loading")
 
-                    case .loaded(let repository):
+                    case .loaded(let repository, let source):
+                        if source == .saved {
+                            Text("Showing a previously saved snapshot. It may be out of date.")
+                                .accessibilityIdentifier("details.offline")
+                            Button("Retry", action: onRetry)
+                                .buttonStyle(.borderedProminent)
+                                .accessibilityIdentifier("details.offline.retry")
+                        }
+
                         DetailsContent(repository: repository)
+                        RepositoryFavoriteFeedback(state: favorite, onRetry: onRetryFavorites)
 
                     case .notFound:
                         Text("Repository not found")
