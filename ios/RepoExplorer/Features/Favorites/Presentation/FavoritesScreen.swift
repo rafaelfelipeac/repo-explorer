@@ -9,11 +9,6 @@ struct FavoritesScreen: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: AppLayout.large) {
-                Text("Favorites")
-                    .font(.title2.bold())
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityIdentifier("favorites.title")
-
                 switch state.content {
                 case .loading:
                     ProgressView("Loading favorites…")

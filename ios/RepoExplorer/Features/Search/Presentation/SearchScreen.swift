@@ -28,29 +28,20 @@ struct SearchScreen: View {
     }
 
     private func content(cooldownActive: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("Search")
-                .font(.title2.bold())
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier("search.title")
-                .padding(.horizontal, AppLayout.screenPadding)
-                .padding(.vertical, AppLayout.medium)
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: AppLayout.large) {
+                    controls(cooldownActive: cooldownActive).id("search.controls")
 
-            ScrollViewReader { proxy in
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: AppLayout.large) {
-                        controls(cooldownActive: cooldownActive).id("search.controls")
-
-                        searchContent(cooldownActive: cooldownActive)
-                    }
-                    .padding(AppLayout.screenPadding)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    searchContent(cooldownActive: cooldownActive)
                 }
-                .scrollDismissesKeyboard(.interactively)
-                .accessibilityIdentifier("search.scroll")
-                .onChange(of: state.generation) { _, _ in
-                    proxy.scrollTo("search.controls", anchor: .top)
-                }
+                .padding(AppLayout.screenPadding)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .accessibilityIdentifier("search.scroll")
+            .onChange(of: state.generation) { _, _ in
+                proxy.scrollTo("search.controls", anchor: .top)
             }
         }
     }

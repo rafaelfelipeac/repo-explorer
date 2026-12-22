@@ -1,16 +1,16 @@
 # iOS Architecture
 
-Repo Explorer implements native iOS features in discussed increments. Increments 1–4 established the app, live Search, Details, and navigation; Increment 5 adds pagination and search options, and Increment 6 adds persisted favorites and offline Details. See [ADR 0005](../decisions/0005-ios-foundation.md), [ADR 0006](../decisions/0006-ios-sample-search.md), [ADR 0007](../decisions/0007-ios-live-search.md), [ADR 0008](../decisions/0008-ios-details-and-navigation.md), [ADR 0009](../decisions/0009-ios-complete-search.md), and [ADR 0010](../decisions/0010-ios-favorites-and-offline-access.md).
+Repo Explorer implements native iOS features in discussed increments. Increments 1–4 established the app, live Search, Details, and navigation. Increments 5–7 added pagination and search options, offline favorites, and appearance settings. See [ADR 0005](../decisions/0005-ios-foundation.md), [ADR 0006](../decisions/0006-ios-sample-search.md), [ADR 0007](../decisions/0007-ios-live-search.md), [ADR 0008](../decisions/0008-ios-details-and-navigation.md), [ADR 0009](../decisions/0009-ios-complete-search.md), [ADR 0010](../decisions/0010-ios-favorites-and-offline-access.md), and [ADR 0011](../decisions/0011-ios-appearance-settings.md).
 
 ## Project and startup
 
 The conventional `ios/RepoExplorer.xcodeproj` contains the app, Swift Testing target, and XCTest UI target, with the shared RepoExplorer scheme. Debug and Release use Swift 6 language mode, explicit actor isolation, and an iOS 18.0 deployment target. The app is initially iPhone-only.
 
-RepoExplorerApp is the main-actor SwiftUI entry point. AppComposition constructs app-scoped dependencies once: an ephemeral URLSession, a GitHubClient actor, and independently replaceable Search and Details repositories. The session uses no URL cache, a 30-second request timeout, and a 60-second resource timeout. Constructor injection keeps dependency ownership visible without a container or service locator. No work is started by ViewModel initializers.
+RepoExplorerApp is the main-actor SwiftUI entry point. AppComposition constructs app-scoped dependencies once: an ephemeral URLSession, a GitHubClient actor, and independently replaceable Search, Details, Favorites, and Settings repositories. The session uses no URL cache, a 30-second request timeout, and a 60-second resource timeout. Constructor injection keeps dependency ownership visible without a container or service locator. No work is started by ViewModel initializers.
 
 ## Boundaries
 
-Search, Details, and Favorites each have Presentation, Domain, and Data folders. Presentation contains views, observable ViewModels, and feature state. Domain contains feature protocols and result values. Data contains endpoint implementations and feature-specific response envelopes. These are logical boundaries inside one target.
+Search, Details, Favorites, and Settings each have Presentation, Domain, and Data folders. Presentation contains views, observable ViewModels, and feature state. Domain contains feature protocols and result values. Data contains endpoint implementations and feature-specific response envelopes. These are logical boundaries inside one target.
 
 Core/Model holds the immutable RepositorySummary and RepositoryFailure shared by both features. Core/Network holds GitHubClient, shared HTTP/transport mapping, the repository DTO/mapper, and canonical URL validation. Core/Presentation holds shared metadata/card rendering, favorite state/controls/feedback, named layout values, safe failure messages, and the view-scoped cooldown wake-up. Add shared code only when there are actual consumers; there are no framework-style forwarding layers or extra packages.
 
@@ -48,7 +48,13 @@ The worker creates a clean operation context with autosave disabled for each rea
 
 Failed opening/reading is retryable without silently switching to memory or erasing data. The Favorites screen distinguishes loading, empty, loaded, and read failure. Unknown favorite state disables changes while Search remains available. Per-ID write failures preserve the confirmed choice. The app's normal store lives in Application Support; previews and ordinary UI fixtures use isolated memory stores, while restart tests use separate temporary test-store identities. The initial schema is established here; future model changes must plan and test migration without deleting saved data.
 
-Search work can finish while its tab is hidden, but visibility and selected-tab/route checks prevent hidden prefetch. Each Details destination cancels unfinished loading when hidden, restarts unfinished work on return, and retains completed state. Tab changes retain in-memory navigation and scrolling; only favorites survive process restart. Removing a favorite does not erase an already displayed offline snapshot or update it automatically.
+Search work can finish while its tab is hidden, but visibility and selected-tab/route checks prevent hidden prefetch. Each Details destination cancels unfinished loading when hidden, restarts unfinished work on return, and retains completed state. Tab changes retain in-memory navigation and scrolling. Favorites and appearance survive process restart. Removing a favorite does not erase an already displayed offline snapshot or update it automatically.
+
+## Appearance settings
+
+Search and Favorites open Settings through a native toolbar button on their own navigation stacks. One root-owned SettingsViewModel publishes the confirmed choice. RootView applies it with `preferredColorScheme`. System default lets SwiftUI follow the device. Appearance changes preserve navigation and search state.
+
+FileSettingsRepository serializes the Codable preference in Application Support. A missing file starts in System default. Other read failures expose Retry and block writes. After an atomic write succeeds, the selected row and app appearance update. Choices are disabled while a save is pending. Failed saves keep the confirmed choice and expose Retry. Android’s activity-scoped SettingsViewModel and Preferences DataStore serve corresponding roles.
 
 ## Networking and concurrency
 

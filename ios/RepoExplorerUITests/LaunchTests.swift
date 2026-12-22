@@ -14,7 +14,7 @@ final class LaunchTests: XCTestCase {
         ]
         app.launch()
 
-        let title = app.staticTexts["search.title"]
+        let title = app.navigationBars["Search"].staticTexts["Search"]
 
         XCTAssertTrue(title.waitForExistence(timeout: 5))
         XCTAssertEqual(title.label, "Search")

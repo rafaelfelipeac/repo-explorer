@@ -81,6 +81,8 @@ Favorites normally use a disk-backed SwiftData store, opened lazily with retryab
 
 Every UI-test launch argument selects isolated Favorites storage. `--ui-test-favorites=readFailure`, `writeFailure`, or `slowWrite` exercises initial read retry, first save/removal failures, or an eight-second pending write. `--ui-test-favorites-store=<UUID>` selects a separate disk store for restart tests; `--ui-test-favorites-reset` resets only that test identity and must be omitted on the relaunch that checks persistence. `--ui-test-details=offline` fails with connectivity to exercise saved fallback; `resume` suspends the first Details load so tab cancellation/re-entry is observable. `--ui-test-search-delayed` delays a single sample search and rejects a second fetch, detecting cancellation/refetch on tab changes. The scenario branches are excluded from Release. Favorites UI tests also cover independent tab history, loaded-page position, shared stars, failed removals, and persisted removal after offline restart.
 
+Settings uses an independent appearance file in Application Support. Swift Testing exercises a temporary file reopened through a fresh repository, invalid data, write failures, and pending saves. UI tests inject initial read or write failures with `--ui-test-settings=readFailure` and `--ui-test-settings=writeFailure`. `--ui-test-settings-store=<UUID>` selects a separate disk file for restart tests. Other UI-test launches use in-memory appearance settings.
+
 To apply formatting rather than just check it:
 
 ```sh

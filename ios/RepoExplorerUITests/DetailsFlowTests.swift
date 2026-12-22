@@ -161,7 +161,7 @@ final class DetailsFlowTests: XCTestCase {
     private func back(in app: XCUIApplication) {
         app.navigationBars.buttons.firstMatch.tap()
 
-        XCTAssertTrue(app.staticTexts["search.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Search"].waitForExistence(timeout: 5))
     }
 
     @MainActor

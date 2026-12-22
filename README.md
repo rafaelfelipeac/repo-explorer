@@ -14,7 +14,7 @@ Repo Explorer lets you search public GitHub repositories, inspect their details,
 | Platform | Current status |
 | --- | --- |
 | Android | Search, pagination, sorting, language filtering, details, offline favorites, and persisted theme settings are implemented. |
-| iOS | Live GitHub search with pagination, sorting, language filtering, ID-based Details, persistent offline favorites, shared favorite controls, and independent tab navigation. Settings are next. |
+| iOS | Live GitHub search with pagination, sorting, language filtering, ID-based Details, persistent offline favorites, shared favorite controls, independent tab navigation, and persisted appearance settings. |
 
 The [roadmap](docs/roadmap.md) separates what is implemented from what comes next. The [shared acceptance criteria](specs/acceptance-criteria.md) define the target behavior for both apps.
 
@@ -36,7 +36,7 @@ The goal is to understand native iOS development by building and reviewing a rea
 | Presentation state | ViewModel, StateFlow, unidirectional data flow | Observable ViewModels, SwiftUI state ownership |
 | Concurrency | Coroutines and structured cancellation | Swift Concurrency, actor isolation, and cancellation |
 | Networking | Retrofit, OkHttp, and serialization | URLSession and Codable |
-| Persistence | Room and Preferences DataStore | SwiftData and native preferences |
+| Persistence | Room and Preferences DataStore | SwiftData and an atomic appearance preference file |
 | Navigation | Navigation Compose | NavigationStack |
 | Dependency construction | Koin | Constructor injection and an app composition root |
 | Testing | JUnit, MockWebServer, and Compose UI tests | Swift Testing and XCTest UI automation |

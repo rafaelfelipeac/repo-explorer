@@ -15,6 +15,17 @@
         }
       }
     },
+    "Appearance" : {
+      "comment" : "Appearance settings.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appearance"
+          }
+        }
+      }
+    },
     "Apply" : {
       "comment" : "Search options and pagination.",
       "localizations" : {
@@ -55,6 +66,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn’t connect to GitHub. Check your connection and try again."
+          }
+        }
+      }
+    },
+    "Couldn’t load appearance." : {
+      "comment" : "Appearance settings.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t load appearance."
           }
         }
       }
@@ -103,6 +125,17 @@
         }
       }
     },
+    "Couldn’t save appearance." : {
+      "comment" : "Appearance settings.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t save appearance."
+          }
+        }
+      }
+    },
     "Couldn’t search for “%@”" : {
       "comment" : "Error heading containing the submitted search term.",
       "localizations" : {
@@ -121,6 +154,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn’t update favorite. Your previous choice is unchanged. Try again."
+          }
+        }
+      }
+    },
+    "Dark" : {
+      "comment" : "Appearance settings.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dark"
           }
         }
       }
@@ -312,6 +356,17 @@
         }
       }
     },
+    "Light" : {
+      "comment" : "Appearance settings.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light"
+          }
+        }
+      }
+    },
     "Loading" : {
       "comment" : "Favorites state, actions, and offline snapshot feedback.",
       "localizations" : {
@@ -319,6 +374,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Loading"
+          }
+        }
+      }
+    },
+    "Loading appearance…" : {
+      "comment" : "Appearance settings.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading appearance…"
           }
         }
       }
@@ -555,6 +621,17 @@
         }
       }
     },
+    "Saving appearance…" : {
+      "comment" : "Appearance settings.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving appearance…"
+          }
+        }
+      }
+    },
     "Saving changes" : {
       "comment" : "Favorites state, actions, and offline snapshot feedback.",
       "localizations" : {
@@ -599,6 +676,17 @@
         }
       }
     },
+    "Settings" : {
+      "comment" : "Appearance settings.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        }
+      }
+    },
     "Showing a previously saved snapshot. It may be out of date." : {
       "comment" : "Favorites state, actions, and offline snapshot feedback.",
       "localizations" : {
@@ -639,6 +727,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stars: %@"
+          }
+        }
+      }
+    },
+    "System default" : {
+      "comment" : "Appearance settings.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System default"
           }
         }
       }

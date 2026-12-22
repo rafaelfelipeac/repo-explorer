@@ -6,6 +6,7 @@ struct RootView: View {
 
     @State private var viewModel: SearchViewModel
     @State private var favorites: FavoritesViewModel
+    @State private var settings: SettingsViewModel
     @State private var selectedTab = AppTab.search
     @State private var searchPath: [AppRoute] = []
     @State private var favoritesPath: [AppRoute] = []
@@ -15,10 +16,11 @@ struct RootView: View {
 
     init(
         searchRepository: any RepositorySearch, detailsRepository: any RepositoryDetailsLoading,
-        favoritesRepository: any FavoritesRepository
+        favoritesRepository: any FavoritesRepository, settingsRepository: any SettingsRepository
     ) {
         _viewModel = State(initialValue: SearchViewModel(repository: searchRepository))
         _favorites = State(initialValue: FavoritesViewModel(repository: favoritesRepository))
+        _settings = State(initialValue: SettingsViewModel(repository: settingsRepository))
         self.detailsRepository = detailsRepository
         self.favoritesRepository = favoritesRepository
     }
@@ -29,8 +31,9 @@ struct RootView: View {
                 NavigationStack(path: $searchPath) {
                     search
                         .navigationTitle("Search")
-                        .toolbar(.hidden, for: .navigationBar)
-                        .navigationDestination(for: AppRoute.self, destination: details)
+                        .navigationBarTitleDisplayMode(.inline)
+                        .toolbar { settingsToolbar(for: $searchPath) }
+                        .navigationDestination(for: AppRoute.self, destination: destination)
                 }
             }
 
@@ -43,12 +46,17 @@ struct RootView: View {
                         onRetry: favorites.retryLoading
                     )
                     .navigationTitle("Favorites")
-                    .toolbar(.hidden, for: .navigationBar)
-                    .navigationDestination(for: AppRoute.self, destination: details)
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar { settingsToolbar(for: $favoritesPath) }
+                    .navigationDestination(for: AppRoute.self, destination: destination)
                 }
             }
         }
-        .task { favorites.load() }
+        .preferredColorScheme(settings.state.theme.colorScheme)
+        .task {
+            favorites.load()
+            await settings.load()
+        }
         // Tab changes and pushed destinations keep the feature owners alive.
         .onDisappear { viewModel.cancelSearch() }
     }
@@ -70,13 +78,30 @@ struct RootView: View {
             onRetryFavorites: favorites.retryLoading)
     }
 
+    private func settingsToolbar(for path: Binding<[AppRoute]>) -> some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            Button {
+                path.wrappedValue.append(.settings)
+            } label: {
+                Label("Settings", systemImage: "gearshape")
+                    .labelStyle(.iconOnly)
+            }
+            .accessibilityIdentifier("settings.open")
+        }
+    }
+
     @ViewBuilder
-    private func details(_ route: AppRoute) -> some View {
+    private func destination(_ route: AppRoute) -> some View {
         switch route {
         case .repositoryDetails(let id):
             DetailsDestination(
                 repositoryID: id, repository: detailsRepository,
                 favoritesRepository: favoritesRepository, favorites: favorites)
+
+        case .settings:
+            SettingsScreen(
+                state: settings.state, onSelect: settings.select, onRetryLoad: settings.load,
+                onRetrySave: settings.retrySave)
         }
     }
 }
@@ -86,5 +111,7 @@ struct RootView: View {
         searchRepository: SampleRepositorySearch(), detailsRepository: SampleRepositoryDetails(),
         favoritesRepository: SwiftDataFavoritesRepository(makeContainer: {
             try FavoritesComposition.makeMemoryContainer()
-        }))
+        }),
+        settingsRepository: FileSettingsRepository(
+            fileURL: URL.temporaryDirectory.appending(path: UUID().uuidString)))
 }

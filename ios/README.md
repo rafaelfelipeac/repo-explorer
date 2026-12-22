@@ -2,7 +2,7 @@
 
 This is the native iOS implementation of Repo Explorer, developed incrementally from an Android developer's perspective. The [Android app](../android/) provides the behavior and visual reference; iOS follows native architecture and lifecycle conventions.
 
-Increment 6 adds persistent favorites, offline saved Details, and native Search/Favorites tabs to live GitHub Search. Pages request 30 repositories and stop at GitHub's 1,000-result boundary; tapping a card loads fresh metadata by ID. Search and Details use URLSession/Decodable without authentication. Favorites use SwiftData on disk. Settings arrive in a later, separately agreed increment.
+Increment 6 adds persistent favorites, offline saved Details, and native Search/Favorites tabs to live GitHub Search. Pages request 30 repositories and stop at GitHub's 1,000-result boundary. Tapping a card loads fresh metadata by ID. Search and Details use URLSession/Decodable without authentication. Favorites use SwiftData on disk. Increment 7 adds a persisted System default, Light, or Dark appearance choice.
 
 ## Run and try Search
 
@@ -26,12 +26,17 @@ Details always requests GitHub first. A connectivity or timeout failure can show
 
 Both tabs keep their own navigation stack and list position. Switching tabs preserves Search's draft, options, loaded pages, and existing Details destinations. Submitted Search work can finish while hidden; hidden Search does not prefetch more pages. Unfinished Details loading cancels when hidden and restarts on return, while completed content remains loaded. Favorite writes continue across navigation and tab changes. After app restart, favorites persist and Search/navigation start fresh.
 
+## Appearance settings
+
+Open Settings from the gear in the Search or Favorites toolbar. System default follows the device. Light and Dark override it across the app. A successful change applies immediately and survives restart. Options are disabled during a save. A failed save keeps the last confirmed appearance and offers Retry. A failed read also offers Retry and blocks changes until it succeeds.
+
 ## Organization
 
-- `RepoExplorer/App/`: app startup, dependency composition, and the root that owns the Search ViewModel.
+- `RepoExplorer/App/`: app startup, dependency composition, and the root that owns the Search, Favorites, and Settings view models.
 - `RepoExplorer/Core/`: shared repository metadata/failures, GitHub client and DTO mapping, URL validation, layout values, failure messaging, and cooldown presentation.
 - `RepoExplorer/Features/Search/Domain/`: the asynchronous search protocol, immutable request/options values, and paginated result envelope.
 - `RepoExplorer/Features/Favorites/`: persistence contract, SwiftData record/store, shared observable state, and Favorites UI.
+- `RepoExplorer/Features/Settings/`: appearance preference file, observable state, and Settings UI.
 - `RepoExplorer/Features/Details/`: ID-based repository loading, destination-owned ViewModel, state, and Details UI.
 - `RepoExplorer/Features/Search/Data/`: the live GitHub repository, request construction, response DTOs/mapping, HTTP failure mapping, and a sample repository for previews/tests.
 - `RepoExplorer/Features/Search/Presentation/`: observable ViewModel, UI state, screen, option controls, visibility-driven paging, and metadata rows.
@@ -41,6 +46,6 @@ Both tabs keep their own navigation stack and list position. Switching tabs pres
 - `RepoExplorerUITests/`: XCTest search flows and rotation validation, with screenshot attachments.
 - `.swift-format`: four-space formatting using the pinned Xcode toolchain.
 
-No external package or API token is required. Networking uses URLSession/Decodable; local persistence uses SwiftData. Swift Package Manager remains the dependency mechanism if a justified external dependency is added.
+No external package or API token is required. Networking uses URLSession and Decodable. Favorites use SwiftData, and appearance uses a separate preference file. Swift Package Manager remains the dependency mechanism if a justified external dependency is added.
 
-See the [setup and validation commands](../docs/development/ios-setup.md), [architecture](../docs/architecture/ios.md), [Search decision](../docs/decisions/0006-ios-sample-search.md), [live-search decision](../docs/decisions/0007-ios-live-search.md), [Details/navigation decision](../docs/decisions/0008-ios-details-and-navigation.md), [complete-search decision](../docs/decisions/0009-ios-complete-search.md), [favorites decision](../docs/decisions/0010-ios-favorites-and-offline-access.md), and [roadmap](../docs/roadmap.md). Build output and personal Xcode state are not committed.
+See the [setup and validation commands](../docs/development/ios-setup.md), [architecture](../docs/architecture/ios.md), [Search decision](../docs/decisions/0006-ios-sample-search.md), [live-search decision](../docs/decisions/0007-ios-live-search.md), [Details/navigation decision](../docs/decisions/0008-ios-details-and-navigation.md), [complete-search decision](../docs/decisions/0009-ios-complete-search.md), [favorites decision](../docs/decisions/0010-ios-favorites-and-offline-access.md), [appearance decision](../docs/decisions/0011-ios-appearance-settings.md), and [roadmap](../docs/roadmap.md). Build output and personal Xcode state are not committed.
