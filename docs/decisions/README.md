@@ -15,3 +15,4 @@ Create `NNNN-short-title.md` with status, context, decision, consequences, and a
 - [ADR 0009 — iOS Complete Search](0009-ios-complete-search.md)
 - [ADR 0010 — iOS Favorites and Offline Access](0010-ios-favorites-and-offline-access.md)
 - [ADR 0011 — iOS Appearance Settings](0011-ios-appearance-settings.md)
+- [ADR 0012 — iOS Parity Review](0012-ios-parity-review.md)

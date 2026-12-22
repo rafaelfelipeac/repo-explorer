@@ -83,6 +83,8 @@ Every UI-test launch argument selects isolated Favorites storage. `--ui-test-fav
 
 Settings uses an independent appearance file in Application Support. Swift Testing exercises a temporary file reopened through a fresh repository, invalid data, write failures, and pending saves. UI tests inject initial read or write failures with `--ui-test-settings=readFailure` and `--ui-test-settings=writeFailure`. `--ui-test-settings-store=<UUID>` selects a separate disk file for restart tests. Other UI-test launches use in-memory appearance settings.
 
+The parity flow in `LaunchTests` checks accessible labels and values for Search, Favorites, Details, and Settings. The shared evidence map is recorded in [ADR 0012](../decisions/0012-ios-parity-review.md). The supported localization baseline remains English, with broader localization and physical-device accessibility review still open.
+
 To apply formatting rather than just check it:
 
 ```sh

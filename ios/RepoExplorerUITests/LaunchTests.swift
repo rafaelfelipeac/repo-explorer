@@ -61,4 +61,38 @@ final class LaunchTests: XCTestCase {
         rotated.lifetime = .keepAlways
         add(rotated)
     }
+
+    @MainActor
+    func testPrimaryControlsExposeAccessibleLabelsAndValues() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+
+        app.launchArguments = [
+            "--ui-test-search-sample", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+        ]
+        app.launch()
+
+        let query = app.textFields["search.query"]
+        XCTAssertTrue(query.waitForExistence(timeout: 5))
+        XCTAssertEqual(query.label, "Repository keyword")
+        XCTAssertEqual(app.buttons["search.submit"].label, "Search")
+        XCTAssertEqual(app.buttons["settings.open"].label, "Settings")
+        XCTAssertTrue(app.tabBars.buttons["Search"].exists)
+        XCTAssertTrue(app.tabBars.buttons["Favorites"].exists)
+
+        query.tap()
+        query.typeText("swift\n")
+
+        let searchFavorite = app.buttons["favorite.1"]
+        XCTAssertTrue(searchFavorite.waitForExistence(timeout: 5))
+        XCTAssertEqual(searchFavorite.value as? String, "Not saved")
+        XCTAssertEqual(searchFavorite.label, "Save sample-dev/swift-notes to favorites")
+
+        app.buttons["repository.1"].tap()
+
+        let detailsFavorite = app.buttons["favorite.1"]
+        XCTAssertTrue(detailsFavorite.waitForExistence(timeout: 5))
+        XCTAssertEqual(detailsFavorite.label, "Save sample-dev/swift-notes to favorites")
+        XCTAssertTrue(app.navigationBars["Details"].buttons.firstMatch.exists)
+    }
 }

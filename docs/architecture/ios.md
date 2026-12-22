@@ -1,6 +1,6 @@
 # iOS Architecture
 
-Repo Explorer implements native iOS features in discussed increments. Increments 1–4 established the app, live Search, Details, and navigation. Increments 5–7 added pagination and search options, offline favorites, and appearance settings. See [ADR 0005](../decisions/0005-ios-foundation.md), [ADR 0006](../decisions/0006-ios-sample-search.md), [ADR 0007](../decisions/0007-ios-live-search.md), [ADR 0008](../decisions/0008-ios-details-and-navigation.md), [ADR 0009](../decisions/0009-ios-complete-search.md), [ADR 0010](../decisions/0010-ios-favorites-and-offline-access.md), and [ADR 0011](../decisions/0011-ios-appearance-settings.md).
+Repo Explorer implements native iOS features in discussed increments. Increments 1–4 established the app, live Search, Details, and navigation. Increments 5–7 added pagination and search options, offline favorites, and appearance settings. Increment 8 records the parity review. See [ADR 0005](../decisions/0005-ios-foundation.md), [ADR 0006](../decisions/0006-ios-sample-search.md), [ADR 0007](../decisions/0007-ios-live-search.md), [ADR 0008](../decisions/0008-ios-details-and-navigation.md), [ADR 0009](../decisions/0009-ios-complete-search.md), [ADR 0010](../decisions/0010-ios-favorites-and-offline-access.md), [ADR 0011](../decisions/0011-ios-appearance-settings.md), and [ADR 0012](../decisions/0012-ios-parity-review.md).
 
 ## Project and startup
 
