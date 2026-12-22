@@ -26,6 +26,14 @@ The [roadmap](docs/roadmap.md) separates what is implemented from what comes nex
 | --- | --- | --- | --- |
 | <img src="docs/screenshots/android/search.png" alt="Android search results for jetpack compose" width="200"> | <img src="docs/screenshots/android/details.png" alt="Android repository details for compose-samples" width="200"> | <img src="docs/screenshots/android/favorites.png" alt="Android saved repositories in Favorites" width="200"> | <img src="docs/screenshots/android/settings.png" alt="Android theme settings with Dark selected" width="200"> |
 
+### iOS
+
+| Search | Repository details | Favorites | Settings |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/ios/search.png" alt="iOS repository search results" width="200"> | <img src="docs/screenshots/ios/details.png" alt="iOS repository details" width="200"> | <img src="docs/screenshots/ios/favorites.png" alt="iOS saved repositories in Favorites" width="200"> | <img src="docs/screenshots/ios/settings.png" alt="iOS appearance settings" width="200"> |
+
+The iOS screenshots use the local sample catalog on an iPhone 17 simulator. They show the native tab layout, repository cards, Details navigation, saved favorites, and System, Light, or Dark appearance choices.
+
 ## From Android to iOS
 
 The goal is to understand native iOS development by building and reviewing a real app. Familiar Android concepts provide a starting point; each increment explains where the platforms differ, especially around state ownership, lifecycle, concurrency, and persistence.
