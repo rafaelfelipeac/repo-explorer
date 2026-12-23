@@ -82,8 +82,12 @@ jobs:
             local result_path="ios/TestResults/${test_class}.xcresult"
 
             for attempt in 1 2 3; do
-              # Reset the ephemeral simulator between attempts so a failed
-              # instruments connection cannot poison the next test session.
+              # Restart CoreSimulator services between attempts. A failed
+              # XCTest launch can leave the instruments service wedged even
+              # after the device is shut down and erased.
+              killall -9 com.apple.CoreSimulator.CoreSimulatorService 2>/dev/null || true
+              killall -9 com.apple.CoreSimulator.SimDeviceIO 2>/dev/null || true
+              killall -9 Simulator 2>/dev/null || true
               xcrun simctl shutdown all || true
               xcrun simctl erase all || true
               rm -rf "$result_path"
