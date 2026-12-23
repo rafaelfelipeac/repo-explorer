@@ -56,21 +56,71 @@ jobs:
           build-for-testing
       - name: Run simulator tests
         run: |
+          set -euo pipefail
           mkdir -p ios/TestResults
+
+          common_args=(
+            -project ios/RepoExplorer.xcodeproj
+            -scheme RepoExplorer
+            -configuration Debug
+            -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.0'
+            -derivedDataPath ios/DerivedData
+            -parallel-testing-enabled NO
+            -test-timeouts-enabled YES
+            -collect-test-diagnostics never
+            CODE_SIGNING_ALLOWED=NO
+          )
+
           xcodebuild \
-            -project ios/RepoExplorer.xcodeproj \
-            -scheme RepoExplorer \
-            -configuration Debug \
-            -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.0' \
-            -derivedDataPath ios/DerivedData \
-            -resultBundlePath ios/TestResults/Primary.xcresult \
-            -parallel-testing-enabled YES \
-            -parallel-testing-worker-count 2 \
-            -maximum-concurrent-test-simulator-destinations 2 \
-            -test-timeouts-enabled YES \
-            -collect-test-diagnostics never \
-            CODE_SIGNING_ALLOWED=NO \
+            "${common_args[@]}" \
+            -resultBundlePath ios/TestResults/Unit.xcresult \
+            -only-testing:RepoExplorerTests \
             test-without-building
+
+          while IFS='|' read -r test_class test_method; do
+            test_class_result="${test_class}_${test_method}"
+            xcodebuild \
+              "${common_args[@]}" \
+              -resultBundlePath "ios/TestResults/${test_class_result}.xcresult" \
+              "-only-testing:RepoExplorerUITests/${test_class}/${test_method}" \
+              test-without-building
+          done <<'EOF'
+          DetailsFlowTests|testDetailsRateLimitDisablesRetry
+          DetailsFlowTests|testDetailsRetriesTheSameIDAndReopeningLoadsAgain
+          DetailsFlowTests|testBackRestoresScrollPositionDraftAndResultsWithoutSearchingAgain
+          DetailsFlowTests|testBackWhileLoadingPreservesEditedDraftAndResults
+          DetailsFlowTests|testNotFoundOffersNativeBackWithoutRetry
+          DetailsFlowTests|testRejectedExternalOpenShowsFeedbackWithoutLeavingTheApp
+          DetailsFlowTests|testUnusableLinkLeavesMetadataAvailable
+          FavoritesFlowTests|testFailedWritesPreserveStarsAndRowsUntilRetrySucceeds
+          FavoritesFlowTests|testHiddenDetailsCancelsLoadingAndRestartsOnReturn
+          FavoritesFlowTests|testPendingSaveContinuesAcrossNavigationAndTabChanges
+          FavoritesFlowTests|testPersistedFavoritesProvideOfflineDetailsAndRemovalSurvivesRestart
+          FavoritesFlowTests|testReadFailureDisablesStarsAndRetryRestoresFavorites
+          FavoritesFlowTests|testSearchFavoritesAndDetailsShareCommittedStars
+          FavoritesFlowTests|testSwitchingTabsDoesNotCancelOrRestartSubmittedSearch
+          FavoritesFlowTests|testTabsKeepIndependentDetailsAndTheEditedSearchDraft
+          FavoritesFlowTests|testLoadedSearchPagesAndPositionSurviveTabChanges
+          LaunchTests|testPrimaryControlsExposeAccessibleLabelsAndValues
+          LaunchTests|testSearchSurvivesRotation
+          PaginatedSearchTests|testLanguageValidationCancelAndClearingFilter
+          PaginatedSearchTests|testOptionsUseSubmittedKeywordAndSurviveDetailsWhileDraftIsPreserved
+          PaginatedSearchTests|testPageRateLimitRetainsRowsAndDisablesRetry
+          PaginatedSearchTests|testPageRetryAppendsUniqueRowsAndBackPreservesLoadedPages
+          PaginatedSearchTests|testSearchCapShowsAnExplanationAtTheEnd
+          PaginatedSearchTests|testSelectingSortBeforeFirstSearchOnlyChangesTheSelection
+          SearchFlowTests|testBlankValidationClearsWhenEditingAndButtonSubmits
+          SearchFlowTests|testIncompleteResultsAreLabeledEvenWithNoItems
+          SearchFlowTests|testOptionalMetadataIsOmitted
+          SearchFlowTests|testRateLimitDeadlineReenablesControlsAndRetryCanRecover
+          SearchFlowTests|testRateLimitDisablesSearchAndRetryWhileAllowingDraftEdits
+          SearchFlowTests|testRetryUsesTheFailedQueryWhenTheDraftChanges
+          SearchFlowTests|testUnmatchedQueryDisplaysAnEmptyState
+          SettingsFlowTests|testReadFailureAndSaveFailureCanRecover
+          SettingsFlowTests|testSettingsPreserveSearchAndPersistAcrossRestart
+          EOF
+
+          exit 0
       - name: Build Release app
         run: >-
           xcodebuild
